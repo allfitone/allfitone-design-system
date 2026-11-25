@@ -74,7 +74,9 @@ Expo projects should install the native peers through `npx expo install` so the 
 - `@allfitone/react-native/switch-table`: on/off settings that share channels, one row per kind and one switch per column («Push», «Correo»); a cell can be `disabled`, `locked` on, or sit in a disabled column, and is named «<row>, <column>».
 - `@allfitone/react-native/record-card`: one record read back whole — kind, the person's words, dated facts and origin.
 - `@allfitone/react-native/requirement-list`: requirements that light up as they are met, such as a password's.
-- `@allfitone/react-native/note`: one quiet phrase with a mark, under a form (`sm`) or beside content (`md`); not an alert.
+- `@allfitone/react-native/note`: one quiet phrase with a mark, under a form (`sm`) or beside content (`md`); not an alert. `NoteGroup` sets several notes on one card, each with its own mark, apart by space alone.
+- `@allfitone/react-native/before-after`: a figure as it is and as it is proposed, two tiles with an arrow in one card — the left quiet, the right in the accent — read as «<label>: <value>. <label>: <value>» from the caller's words; the tiles stack at a large text scale. `caption` goes above the pair, `children` under a hairline.
+- `@allfitone/react-native/monogram`: the letter that marks something with no picture, in an identity tone; `letters={2}` gives a person's initials («Laura Gómez» → «LG»), `variant="solid"` fills the disc and `size="lg"` is 44. Always derived from `name`, and decorative.
 - `@allfitone/react-native/datum-row`: one datum about the person — what it is, its answer and where it came from — or «Sin responder» with «Responder».
 - `@allfitone/react-native/offer-row`: a way out offered in a row — tile, label and what happens — on the signal ground (`deep`), flat and outlined (`quiet`), as a card on a sheet (`muted`), on the accent's tonal ground for something kept behind a plan (`tonal`), or as an entry of a sheet's menu (`action`, with `danger` for the destructive one).
 - `@allfitone/react-native/stat-tile`: a figure somebody picks to edit, stacked under a visual (`stack`) or with its glyph beside it (`inline`).

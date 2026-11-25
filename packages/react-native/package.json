@@ -38,6 +38,11 @@
       "react-native": "./dist/badge.js",
       "import": "./dist/badge.js"
     },
+    "./before-after": {
+      "types": "./dist/before-after.d.ts",
+      "react-native": "./dist/before-after.js",
+      "import": "./dist/before-after.js"
+    },
     "./brand": {
       "types": "./dist/brand.d.ts",
       "react-native": "./dist/brand.js",

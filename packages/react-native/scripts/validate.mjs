@@ -31,6 +31,8 @@ const importableOutputs = [
   "disclosure-look.js",
   "alert-look.js",
   "switch-look.js",
+  "monogram-look.js",
+  "before-after-look.js",
 ];
 const nativeOnlyOutputs = [
   "badge.js",
@@ -47,6 +49,7 @@ const nativeOnlyOutputs = [
   "requirement-list.js",
   "switch.js",
   "switch-table.js",
+  "before-after.js",
   "record-card.js",
   "disclosure-button.js",
   "brand.js",
@@ -1145,6 +1148,89 @@ if (
   SWITCH_CELL_HEIGHT < getNativeTouchTarget("ios")
 ) {
   throw new Error("A SwitchTable cell must reach the 44 pt and 48 dp targets.");
+}
+
+// A monogram shows one letter for a routine and two initials for a person.
+const { markOf, initialsOf, monogramLook } = await import("../dist/monogram-look.js");
+same(
+  [markOf("Empuje"), markOf("3 días fuerza"), markOf("  "), markOf("123")],
+  ["E", "D", "·", "1"],
+  "A routine keeps its first real letter"
+);
+same(
+  [
+    initialsOf("Laura Gómez"),
+    initialsOf("María José García López"),
+    initialsOf("  andrés   peña "),
+    initialsOf("Laura"),
+    initialsOf("Laura 2"),
+    initialsOf("Laura Gómez", 1),
+    initialsOf("Óscar Ñúñez"),
+  ],
+  ["LG", "ML", "AP", "L", "L", "L", "ÓÑ"],
+  "A person's initials are the first letters of the first and last words, never invented"
+);
+same(
+  [monogramLook({}), monogramLook({ size: "sm" })],
+  [
+    { side: 36, textSize: "sm", fill: "tonal", ink: "tone" },
+    { side: 28, textSize: "xs", fill: "tonal", ink: "tone" },
+  ],
+  "Existing monograms keep their size and tonal look"
+);
+same(
+  monogramLook({ size: "lg", variant: "solid" }),
+  { side: 44, textSize: "sm", fill: "tone", ink: "onStatus" },
+  "A solid monogram fills with the tone and writes in the status ink («LG»)"
+);
+
+// A before and after pair reads as one sentence of the caller's words and stacks at large text.
+const { beforeAfterLayout, beforeAfterReading, BEFORE_AFTER_STACK_SCALE } = await import(
+  "../dist/before-after-look.js"
+);
+same(
+  beforeAfterReading(
+    { label: "Lo que registraste", value: "100 kg × 6" },
+    { label: "Lo que propone", value: "100 kg × 8" }
+  ),
+  "Lo que registraste: 100 kg × 6. Lo que propone: 100 kg × 8",
+  "The pair is read as label and value, before then after, with no word of its own"
+);
+same(
+  [beforeAfterLayout(1), beforeAfterLayout(1.29), beforeAfterLayout(BEFORE_AFTER_STACK_SCALE), beforeAfterLayout(2)],
+  [
+    { direction: "row", arrowTurn: 0 },
+    { direction: "row", arrowTurn: 0 },
+    { direction: "column", arrowTurn: 90 },
+    { direction: "column", arrowTurn: 90 },
+  ],
+  "The tiles sit side by side, and stack with the arrow down at a large text scale"
+);
+
+// A note inside a NoteGroup leaves the ground to the group and marks its first line.
+const { noteMarkOffset, NOTE_GROUP_GAP } = await import("../dist/note-look.js");
+same(
+  [
+    noteLook({ grouped: true, accent: true }),
+    noteLook({ grouped: true, size: "md", boxed: true, tile: true, outlined: true }),
+  ],
+  [
+    { textSize: "xs", iconSize: 16, boxed: false, tile: false, accent: true, outlined: false },
+    { textSize: "sm", iconSize: 16, boxed: false, tile: false, accent: false, outlined: false },
+  ],
+  "A grouped note draws a 16 mark and no ground, outline or tile of its own"
+);
+same(
+  [
+    noteMarkOffset(noteLook({ grouped: true })),
+    noteMarkOffset(noteLook({ grouped: true, size: "md" })),
+    noteMarkOffset(noteLook({})),
+  ],
+  [1, 2.5, 3],
+  "A mark is centred on the first line of its phrase"
+);
+if (NOTE_GROUP_GAP !== 12) {
+  throw new Error("Notes in a group stand 12 apart, by space alone.");
 }
 
 console.log(

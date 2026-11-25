@@ -7,39 +7,65 @@
  * it makes two rows tellable apart at a glance, and it makes the same routine
  * recognisable in the grid and in the list below it.
  *
- * **It is not an avatar and not a `Badge`.** It borrows an avatar's circle, but an
- * avatar stands for a person and falls back to initials when a photograph is missing;
- * nothing here ever has a photograph.
- * A badge states a fact in words. This is a mark: it carries no meaning of its own,
- * only identity, and its whole job is to be the same mark every time for the same
- * name.
+ * **It is not a photograph and not a `Badge`.** It borrows an avatar's circle, and with
+ * `letters={2}` it stands for a person the way an avatar without a picture does: «Laura
+ * Gómez» is «LG», the coach who proposes a correction. Nothing here ever has a
+ * photograph. A badge states a fact in words. This is a mark: it carries no meaning of
+ * its own, only identity, and its whole job is to be the same mark every time for the
+ * same name — which is why the letters are always derived from the name, never passed.
  *
  * **The tone is identity, never status.** `DT-009` keeps colour for what colour says,
  * and «which of these is which» is exactly what the palette's identity tones are for.
- * Like `Badge`, it takes a tone and never a colour.
+ * Like `Badge`, it takes a tone and never a colour. `variant="solid"` fills the disc
+ * with that tone, for the one person a screen is about; `size="lg"` sets that person
+ * beside a two-line heading. The rules live in `monogram-look.ts`.
  */
 
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { badgeToneColor, type BadgeTone } from "./badge.js";
+import {
+  initialsOf,
+  monogramLook,
+  type MonogramLetters,
+  type MonogramSize,
+  type MonogramVariant,
+} from "./monogram-look.js";
 import { Text } from "./text.js";
 import { useTheme } from "./theme.js";
 
-export type MonogramSize = "sm" | "md";
+export {
+  initialsOf,
+  markOf,
+  monogramLook,
+  type MonogramLetters,
+  type MonogramLook,
+  type MonogramSize,
+  type MonogramVariant,
+} from "./monogram-look.js";
 
 export type MonogramProps = {
   /** The whole name. The mark is derived from it so two callers cannot disagree. */
   readonly name: string;
+  /** `2` for a person's initials, «LG»: first and last word. Default `1`. */
+  readonly letters?: MonogramLetters;
   readonly tone?: BadgeTone;
+  /** `solid` fills the disc with the tone. Default `tonal`. */
+  readonly variant?: MonogramVariant;
   readonly size?: MonogramSize;
   readonly style?: StyleProp<ViewStyle>;
 };
 
-const BOX = { sm: 28, md: 36 } as const;
-
-export function Monogram({ name, tone = "accent", size = "md", style }: MonogramProps) {
+export function Monogram({
+  name,
+  letters = 1,
+  tone = "accent",
+  variant,
+  size,
+  style,
+}: MonogramProps) {
   const theme = useTheme();
-  const side = BOX[size];
+  const look = monogramLook({ size, variant });
   const color = badgeToneColor(theme, tone);
 
   return (
@@ -51,31 +77,26 @@ export function Monogram({ name, tone = "accent", size = "md", style }: Monogram
       importantForAccessibility="no-hide-descendants"
       style={[
         styles.box,
-        { width: side, height: side, borderRadius: side / 2, borderColor: color },
-        // Tonal rather than filled: seven of these in a row of days would otherwise be
-        // seven solid blocks, and the week is meant to be read as one thing.
-        { backgroundColor: theme.color.accent.tonal },
+        {
+          width: look.side,
+          height: look.side,
+          borderRadius: look.side / 2,
+          borderColor: color,
+          // Tonal by default: seven solid blocks in a row of days would not read as one week.
+          backgroundColor: look.fill === "tone" ? color : theme.color.accent.tonal,
+        },
         style,
       ]}
     >
-      <Text role="control" size={size === "sm" ? "xs" : "sm"} style={{ color }}>
-        {markOf(name)}
+      <Text
+        role="control"
+        size={look.textSize}
+        style={{ color: look.ink === "onStatus" ? theme.color.status.onStatus : color }}
+      >
+        {initialsOf(name, letters)}
       </Text>
     </View>
   );
-}
-
-/**
- * The first letter that is actually a letter.
- *
- * A routine called «3 días fuerza» would otherwise be marked with a digit, which reads
- * as a position in the list rather than as a name. A name with no letters at all keeps
- * whatever it starts with, because an empty mark is worse than an odd one.
- */
-export function markOf(name: string): string {
-  const trimmed = name.trim();
-  const letter = [...trimmed].find((character) => character.toLowerCase() !== character.toUpperCase());
-  return (letter ?? trimmed[0] ?? "·").toUpperCase();
 }
 
 const styles = StyleSheet.create({
