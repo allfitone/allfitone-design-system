@@ -218,6 +218,11 @@
       "react-native": "./dist/switch.js",
       "import": "./dist/switch.js"
     },
+    "./switch-table": {
+      "types": "./dist/switch-table.d.ts",
+      "react-native": "./dist/switch-table.js",
+      "import": "./dist/switch-table.js"
+    },
     "./tab-selection": {
       "types": "./dist/tab-selection.d.ts",
       "react-native": "./dist/tab-selection.js",

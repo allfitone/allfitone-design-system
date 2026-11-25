@@ -30,6 +30,7 @@ const importableOutputs = [
   "chip-look.js",
   "disclosure-look.js",
   "alert-look.js",
+  "switch-look.js",
 ];
 const nativeOnlyOutputs = [
   "badge.js",
@@ -45,6 +46,7 @@ const nativeOnlyOutputs = [
   "selectable-tile.js",
   "requirement-list.js",
   "switch.js",
+  "switch-table.js",
   "record-card.js",
   "disclosure-button.js",
   "brand.js",
@@ -1076,6 +1078,74 @@ same(
   [{ justify: "flex-start", grow: true }, { justify: "center", grow: false }],
   "A centred note sits in the middle and its phrase stops filling the row («Solo tú la ves»)"
 );
+
+// A switch keeps its look whether it stands alone or sits in a SwitchTable cell.
+const {
+  switchPaint,
+  switchTrackLook,
+  switchCellState,
+  switchCellName,
+  SWITCH_COLUMN_WIDTH,
+  SWITCH_CELL_HEIGHT,
+} = await import("../dist/switch-look.js");
+same(
+  [
+    switchPaint({ value: true }),
+    switchPaint({ value: false }),
+    switchPaint({ value: true, disabled: true }),
+    switchPaint({ value: false, locked: true }),
+  ],
+  ["on", "off", "disabled", "locked"],
+  "A switch is on, off, unavailable or held on"
+);
+same(
+  ["on", "off", "disabled", "locked"].map(switchTrackLook),
+  [
+    { track: "accent", thumb: "onAccent", opacity: 1 },
+    { track: "field", thumb: "muted", opacity: 1 },
+    { track: "field", thumb: "muted", opacity: 0.5 },
+    { track: "accent", thumb: "onAccent", opacity: 0.5 },
+  ],
+  "A locked switch keeps the accent, dimmed; a disabled one goes quiet whatever its value"
+);
+same(
+  [switchCellState({ value: true }), switchCellState({ value: false })],
+  [
+    { checked: true, interactive: true, paint: "on" },
+    { checked: false, interactive: true, paint: "off" },
+  ],
+  "An ordinary cell reports its value and can be changed"
+);
+same(
+  switchCellState({ value: false, locked: true }),
+  { checked: true, interactive: false, paint: "locked" },
+  "A locked cell stays on and cannot be turned off («Seguridad»)"
+);
+same(
+  switchCellState({ value: true, disabled: true }),
+  { checked: true, interactive: false, paint: "disabled" },
+  "A disabled cell keeps its value but cannot change («Push» without permission)"
+);
+same(
+  switchCellState({ value: false }, true),
+  { checked: false, interactive: false, paint: "disabled" },
+  "A disabled column disables every cell in it"
+);
+same(
+  switchCellState({ value: true, locked: true }, true),
+  { checked: true, interactive: false, paint: "disabled" },
+  "A channel that cannot be used is unavailable even for a locked row"
+);
+if (switchCellName("Permisos", "Correo") !== "Permisos, Correo") {
+  throw new Error("A cell is named by its row, then its column: «Permisos, Correo».");
+}
+if (
+  SWITCH_COLUMN_WIDTH < getNativeTouchTarget("android") ||
+  SWITCH_CELL_HEIGHT < getNativeTouchTarget("android") ||
+  SWITCH_CELL_HEIGHT < getNativeTouchTarget("ios")
+) {
+  throw new Error("A SwitchTable cell must reach the 44 pt and 48 dp targets.");
+}
 
 console.log(
   `Validated ${requiredOutputs.length} React Native adapter outputs, ` +
