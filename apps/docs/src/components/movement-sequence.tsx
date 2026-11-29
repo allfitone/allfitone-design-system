@@ -7,10 +7,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@allfitone/react/compo
 import { FoundationIcon } from "@allfitone/react/icons";
 
 const states = [
-  { value: "idle", code: "IDL", label: "Idle" },
-  { value: "focus", code: "FOC", label: "Focus" },
-  { value: "active", code: "ACT", label: "Active" },
-  { value: "complete", code: "CMP", label: "Complete" },
+  { value: "idle", label: "Idle" },
+  { value: "focus", label: "Focus" },
+  { value: "active", label: "Active" },
+  { value: "complete", label: "Complete" },
 ] as const;
 
 export function MovementSequence() {
@@ -24,7 +24,6 @@ export function MovementSequence() {
       <TabsList className="movement-sequence__track" variant="line" aria-label="Interaction states">
         {states.map((state) => (
           <TabsTrigger key={state.value} value={state.value}>
-            <span>{state.code}</span>
             {state.label}
           </TabsTrigger>
         ))}

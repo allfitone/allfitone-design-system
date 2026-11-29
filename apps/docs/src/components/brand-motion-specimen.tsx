@@ -16,7 +16,6 @@ export function BrandMotionSpecimen() {
     <article className="brand-motion-specimen" aria-labelledby="brand-motion-title">
       <header className="brand-motion-specimen__header">
         <div>
-          <span>Brand entrance / Web</span>
           <h3 id="brand-motion-title">Allfit One reveal</h3>
           <p>
             A compressed impulse lands the logo, resolves ALLFIT in cadence,
@@ -38,10 +37,6 @@ export function BrandMotionSpecimen() {
       </header>
 
       <div className="brand-motion-specimen__stage">
-        <div className="brand-motion-specimen__stage-meta" aria-hidden="true">
-          <span>Entrance choreography</span>
-          <span>00:00:960</span>
-        </div>
         <AnimatedBrandLockup
           className="brand-motion-specimen__lockup"
           label="Allfit One"

@@ -7,10 +7,19 @@ const fullPageScreenshotOptions = {
   timeout: 15_000,
 } as const;
 
-async function verifyExplorerVersion(page: Page, expectedLabels: readonly string[]) {
-  for (const label of expectedLabels) {
-    await expect(page.getByText(label, { exact: true })).toBeVisible();
-  }
+const foundationPages = [
+  ["/foundations/brand", "Brand"],
+  ["/foundations/color", "Color"],
+  ["/foundations/typography", "Typography"],
+  ["/foundations/iconography", "Iconography"],
+  ["/foundations/spacing", "Spacing & radius"],
+  ["/foundations/elevation", "Elevation"],
+  ["/foundations/motion", "Motion"],
+] as const;
+
+/** The guide shows the shared maturity label and never a package version. */
+async function verifyExplorerVersion(page: Page) {
+  await expect(page.locator(".site-footer")).toContainText("Allfit One Design System v0");
   await expect(page.locator("body")).not.toContainText(/\bv\d+\.\d+\.\d+\b/);
 }
 
@@ -89,27 +98,32 @@ test("supports both themes without serious accessibility violations", async ({ p
   }
 });
 
-test("keeps foundations accessible in both themes", async ({ page }) => {
-  await page.goto("/ui-foundation");
-  await expect(page.getByRole("heading", { level: 1, name: "UI Foundation" })).toBeVisible();
+test("keeps the overview and every foundation accessible in both themes", async ({ page }) => {
+  test.setTimeout(180_000);
   await page.emulateMedia({ reducedMotion: "reduce" });
 
-  for (const theme of ["dark", "light"] as const) {
-    await page.getByRole("button", { name: theme, exact: true }).click();
-    await expect(page.locator("html")).toHaveAttribute("data-afo-theme", theme);
+  for (const [route, heading] of [["/", "Allfit One Design System"], ...foundationPages] as const) {
+    await page.goto(route);
+    await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible();
 
-    const results = await new AxeBuilder({ page })
-      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
-      .analyze();
-    const blocking = results.violations.filter((violation) =>
-      violation.impact === "serious" || violation.impact === "critical",
-    );
-    expect(blocking).toEqual([]);
+    for (const theme of ["dark", "light"] as const) {
+      await page.getByRole("button", { name: theme, exact: true }).click();
+      await expect(page.locator("html")).toHaveAttribute("data-afo-theme", theme);
+      await page.waitForTimeout(50);
+
+      const results = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+        .analyze();
+      const blocking = results.violations.filter((violation) =>
+        violation.impact === "serious" || violation.impact === "critical",
+      );
+      expect(blocking, `${route} ${theme} blocking violations`).toEqual([]);
+    }
   }
 });
 
 test("keeps visible Explorer text at the 12 px minimum", async ({ page }) => {
-  for (const route of ["/components", "/ui-foundation"]) {
+  for (const route of ["/", "/components", ...foundationPages.map(([route]) => route)]) {
     await page.goto(route);
     const undersized = await page.locator("body *").evaluateAll((elements) =>
       elements.flatMap((element) => {
@@ -640,7 +654,8 @@ test("composes data-table controls without restyling sortable headers", async ({
   await search.fill("");
 
   await table.getByRole("checkbox", { name: "Select Camila Torres" }).click();
-  await expect(specimen.getByRole("status")).toContainText("1 member selected");
+  // Scoped to the example: the entry header has its own status for the copy action.
+  await expect(specimen.locator(".component-demo").getByRole("status")).toContainText("1 member selected");
   await expect(specimen.getByRole("button", { name: "Assign plan" })).toBeVisible();
 
   await specimen.getByRole("button", { name: "Columns" }).click();
@@ -984,7 +999,7 @@ test("keeps touch targets and focus treatment at the minimum contract", async ({
   await openCategory(page, "navigation", "Navigation");
   for (const [name, locator] of [
     ["navigation trigger", page.locator("#navigation-menu").getByRole("button", { name: "Training", exact: true })],
-    ["workspace action", page.locator("#workspace-shell").getByRole("button", { name: /Panel/ })],
+    ["workspace action", page.locator("#workspace-shell").getByRole("button", { name: /Overview/ })],
   ] as const) {
     const box = await locator.boundingBox();
     expect(box?.width, `${name} width`).toBeGreaterThanOrEqual(44);
@@ -1020,9 +1035,9 @@ test("does not overflow at 320 px or with long text", async ({ page }) => {
 test("provides responsive navigation for components and foundations", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/components");
-  const mobileHeader = page.locator(".design-system-mobile-header");
+  const mobileHeader = page.locator(".site-mobile-header");
   const menuTrigger = mobileHeader.locator('[data-sidebar="trigger"]');
-  const brand = mobileHeader.getByRole("link", { name: /Allfit One Components home/ });
+  const brand = mobileHeader.getByRole("link", { name: "Allfit One Design System home" });
   await expect(menuTrigger).toHaveAccessibleName("Open design system navigation");
   await expect(menuTrigger.locator("svg")).toHaveClass(/lucide-menu/);
   await expect(mobileHeader.locator(".theme-toggle")).toHaveCount(0);
@@ -1033,67 +1048,94 @@ test("provides responsive navigation for components and foundations", async ({ p
 
   await menuTrigger.click();
   await expect(menuTrigger).toHaveAttribute("aria-expanded", "true");
-  await page.getByRole("link", { name: "OVR Overlays", exact: true }).click();
+  await page.getByRole("link", { name: "Overlays", exact: true }).click();
   await expect(page).toHaveURL(/\/components\/overlays$/);
+  await expect(menuTrigger).toHaveAttribute("aria-expanded", "false");
 
-  await page.goto("/ui-foundation");
+  await page.goto("/foundations/brand");
   await page.getByRole("button", { name: "Open design system navigation" }).click();
-  await page.getByRole("link", { name: /Typography/ }).click();
-  await expect(page).toHaveURL(/#type$/);
+  await page.getByRole("link", { name: "Typography", exact: true }).click();
+  await expect(page).toHaveURL(/\/foundations\/typography$/);
 });
 
 test("keeps the design system sidebar free of decorative separators", async ({ page }) => {
   await expect(page.locator('[data-sidebar="sidebar"] [data-slot="sidebar-separator"]')).toHaveCount(0);
 });
 
-test("keeps the back-to-top action floating outside both footers", async ({ page }) => {
-  for (const [route, target] of [["/components", "#overview"], ["/ui-foundation", "#top"]] as const) {
+test("offers the back-to-top action in the footer without covering content", async ({ page }) => {
+  for (const route of ["/components", "/foundations/color"]) {
     await page.goto(route);
-    const action = page.locator('[data-slot="back-to-top"]');
+    const action = page.locator('.site-footer [data-slot="back-to-top"]');
 
-    await expect(action).toHaveAttribute("href", target);
-    await expect(action).toHaveAttribute("data-visible", "false");
-    await expect(page.locator(".guide-footer").getByRole("link", { name: "Back to top" })).toHaveCount(0);
-
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    await expect(action).toHaveAttribute("data-visible", "true");
+    await expect(action).toHaveAttribute("href", "#top");
     await expect(action).toHaveAccessibleName("Back to top");
-    expect(await action.evaluate((element) => getComputedStyle(element).position)).toBe("fixed");
+    // In the flow of the page: a floating control used to sit on top of the last rows.
+    expect(await action.evaluate((element) => getComputedStyle(element).position)).toBe("static");
 
+    await action.scrollIntoViewIfNeeded();
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
     const box = await action.boundingBox();
     expect(box?.width).toBeGreaterThanOrEqual(44);
     expect(box?.height).toBeGreaterThanOrEqual(44);
+
+    await action.click();
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
   }
 });
 
 test("keeps typography descenders clear of scale dividers", async ({ page }) => {
-  await page.goto("/ui-foundation");
-  const clearances = await page.locator(".type-scale > div").evaluateAll((rows) =>
-    rows.map((row) => {
-      const sample = row.querySelector("span");
-      if (!sample) return 0;
+  await page.goto("/foundations/typography");
+  const clearances = await page.locator(".type-scale__sample").evaluateAll((samples) =>
+    samples.map((sample) => {
+      const row = sample.closest("tr");
+      if (!row) return 0;
 
       return row.getBoundingClientRect().bottom - sample.getBoundingClientRect().bottom;
     }),
   );
 
+  expect(clearances.length).toBeGreaterThan(0);
   expect(Math.min(...clearances)).toBeGreaterThanOrEqual(8);
 });
 
-test("composes foundation samples from canonical public components", async ({ page }) => {
+test("composes the overview samples from canonical public components in both themes", async ({ page }) => {
   await page.goto("/");
 
-  await expect(page.locator(".theme-preview[data-slot=card]")).toHaveCount(2);
-  await expect(page.locator(".theme-preview [data-slot=button]")).toHaveCount(2);
-  await expect(page.locator("#applied .sample-panel[data-slot=card]")).toHaveCount(3);
-  await expect(page.locator("#applied [data-slot=stat-strip]")).toBeVisible();
-  await expect(page.locator("#applied .applied-grid [data-slot=badge]")).toHaveCount(5);
+  for (const theme of ["dark", "light"] as const) {
+    const sample = page.locator(`.product-sample__surface[data-afo-theme="${theme}"]`);
+    await expect(sample.locator("[data-slot=card]")).toHaveCount(1);
+    await expect(sample.locator("[data-slot=stat-strip-item]:visible")).toHaveCount(3);
+    await expect(sample.locator("[data-slot=badge]")).toHaveCount(1);
+    await expect(sample.locator("[data-slot=button]")).toHaveCount(2);
+  }
 
-  const trigger = page.locator('[data-slot="select-trigger"][aria-label="Training goal"]');
-  await trigger.scrollIntoViewIfNeeded();
-  await trigger.click();
-  await page.getByRole("option", { name: "Recovery" }).click();
-  await expect(trigger).toContainText("Recovery");
+  // Each sample keeps its own theme whatever the guide is set to.
+  const surfaces = async () =>
+    page.locator(".product-sample__surface").evaluateAll((elements) =>
+      elements.map((element) => getComputedStyle(element).backgroundColor),
+    );
+  await page.getByRole("button", { name: "dark", exact: true }).click();
+  const onDark = await surfaces();
+  expect(onDark[0]).not.toBe(onDark[1]);
+  await page.getByRole("button", { name: "light", exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-afo-theme", "light");
+  expect(await surfaces()).toEqual(onDark);
+
+  // No value or label of the stat strip is cut or wrapped at phone widths; the
+  // narrowest one shows two figures instead of squeezing three.
+  for (const [width, visibleStats] of [[390, 3], [320, 2]] as const) {
+    await page.setViewportSize({ width, height: 800 });
+    await expect(
+      page.locator('.product-sample__surface[data-afo-theme="dark"] [data-slot=stat-strip-item]:visible'),
+    ).toHaveCount(visibleStats);
+    const clipped = await page.locator(".product-sample [data-slot=stat-strip-item] > div").evaluateAll((cells) =>
+      cells.filter((cell) => {
+        const fontSize = Number.parseFloat(getComputedStyle(cell).fontSize);
+        return cell.scrollWidth > cell.clientWidth || cell.getBoundingClientRect().height > fontSize * 2;
+      }).map((cell) => cell.textContent),
+    );
+    expect(clipped, `stat strip at ${width} px`).toEqual([]);
+  }
 });
 
 test("keeps the Ink & Signal signature stable in both themes", async ({ page }) => {
@@ -1111,8 +1153,8 @@ test("keeps the Ink & Signal signature stable in both themes", async ({ page }) 
 
 test("renders the brand entrance as a static final frame for reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/ui-foundation?motion=reduced");
-  await expect(page.getByRole("heading", { level: 1, name: "UI Foundation" })).toBeVisible();
+  await page.goto("/foundations/motion?motion=reduced");
+  await expect(page.getByRole("heading", { level: 1, name: "Motion" })).toBeVisible();
 
   const brandLockup = page.locator('[data-slot="animated-brand-lockup"]');
   await expect(brandLockup).toHaveAttribute("data-motion-reduced", "true");
@@ -1144,10 +1186,7 @@ test("matches the approved component index and category composition", async ({ p
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByRole("button", { name: "dark", exact: true }).click();
-  await verifyExplorerVersion(page, [
-    "React \u00b7 v0",
-    "React components / v0",
-  ]);
+  await verifyExplorerVersion(page);
   await expect(page).toHaveScreenshot(
     "components-index-dark-desktop.png",
     fullPageScreenshotOptions,
@@ -1166,28 +1205,21 @@ test("matches the approved component index and category composition", async ({ p
   );
 });
 
-test("matches the approved foundation composition", async ({ page }) => {
+test("matches the approved overview and foundation composition", async ({ page }) => {
   test.skip(process.platform !== "win32", "Visual baselines are canonical on Windows.");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/ui-foundation");
-  await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByRole("button", { name: "dark", exact: true }).click();
-  await verifyExplorerVersion(page, [
-    "Tokens \u00b7 v0",
-    "v0",
-    "UI Foundation / Tokens / v0",
-  ]);
-  await expect(page).toHaveScreenshot(
-    "foundation-dark-desktop.png",
-    fullPageScreenshotOptions,
-  );
 
-  await page.getByRole("button", { name: "light", exact: true }).click();
-  await page.setViewportSize({ width: 320, height: 800 });
-  await expect(page).toHaveScreenshot(
-    "foundation-light-mobile.png",
-    fullPageScreenshotOptions,
-  );
+  for (const [route, name] of [["/", "overview"], ["/foundations/color", "foundation-color"]] as const) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(route);
+    await page.getByRole("button", { name: "dark", exact: true }).click();
+    await verifyExplorerVersion(page);
+    await expect(page).toHaveScreenshot(`${name}-dark-desktop.png`, fullPageScreenshotOptions);
+
+    await page.getByRole("button", { name: "light", exact: true }).click();
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect(page).toHaveScreenshot(`${name}-light-mobile.png`, fullPageScreenshotOptions);
+  }
 });
 
 test("matches key overlay states in both themes", async ({ page }) => {
@@ -1290,7 +1322,13 @@ test("lets the select popup outgrow its trigger", async ({ page }) => {
   await openCategory(page, "selection", "Selection");
 
   const select = page.getByRole("combobox", { name: "Program" });
+  // The example's field is as wide as a form column, which fits the long name
+  // below. A compact trigger, as in a filter bar, is where the popup must grow.
+  await select.evaluate((element) => {
+    (element as HTMLElement).style.width = "14rem";
+  });
   const triggerWidth = Math.round((await select.boundingBox())!.width);
+  expect(triggerWidth).toBeLessThan(260);
 
   await select.focus();
   await page.keyboard.press("Enter");

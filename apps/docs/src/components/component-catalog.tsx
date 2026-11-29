@@ -54,20 +54,31 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@allfitone/react/compon
 import { WorkspaceActions, WorkspaceContent, WorkspaceEyebrow, WorkspaceHeader, WorkspaceHeading, WorkspaceMain, WorkspaceShell, WorkspaceTitle } from "@allfitone/react/components/workspace-shell";
 import { FoundationIcon } from "@allfitone/react/icons";
 
+import { CopyCode } from "@/components/copy-code";
 import {
-  getCategoryNumeral,
   getComponentById,
   getComponentCategory,
-  getComponentNumeral,
+  hasImportPath,
   type ComponentCategorySlug,
 } from "@/lib/component-catalog";
 
 type ComponentSectionProps = {
   id: string;
+  /**
+   * How wide the example is inside its frame. Every frame spans the page, but
+   * a field or a single button keeps the width it has in a product screen:
+   * `control` is the control's own width, `form` a form column, `card` a card.
+   * Left out, the example fills the frame, as a table or a chart does.
+   */
+  measure?: "control" | "form" | "card";
   children: ReactNode;
 };
 
-function ComponentSection({ id, children }: ComponentSectionProps) {
+/**
+ * Every component is documented in the same order: what it is, where it is
+ * imported from, one framed example and the contract it keeps.
+ */
+function ComponentSection({ id, measure, children }: ComponentSectionProps) {
   const component = getComponentById(id);
 
   if (!component) {
@@ -78,25 +89,34 @@ function ComponentSection({ id, children }: ComponentSectionProps) {
 
   return (
     <article className="component-entry" id={id}>
-      <header className="component-entry__header" data-index={getComponentNumeral(id)}>
-        <div>
-          <p className="component-entry__eyebrow">{importPath}</p>
-          <h3 tabIndex={-1}>{title}</h3>
-          <p>{description}</p>
+      <header className="component-entry__header">
+        <div className="component-entry__title">
+          <h2 tabIndex={-1}>{title}</h2>
+          <a
+            className="component-entry__anchor"
+            href={`#${id}`}
+            aria-label={`Link to ${title}`}
+          >
+            #
+          </a>
         </div>
-        <a
-          className="component-entry__anchor"
-          href={`#${id}`}
-          aria-label={`Link to ${title}`}
-        >
-          #
-        </a>
+        <p>{description}</p>
+        {hasImportPath(component) ? (
+          <CopyCode value={importPath} />
+        ) : (
+          <p className="component-entry__composition">{importPath}</p>
+        )}
       </header>
-      <div className="component-demo">{children}</div>
+      <div className="component-demo" data-measure={measure}>{children}</div>
       <footer className="component-entry__contract">
         <span>Contract</span>
         <ul aria-label={`${title} contract`}>
-          {contract.map((item) => <li key={item}>{item}</li>)}
+          {contract.map((item) => (
+            <li key={item}>
+              <FoundationIcon name="check" size="sm" decorative />
+              {item}
+            </li>
+          ))}
         </ul>
       </footer>
     </article>
@@ -111,15 +131,10 @@ function CategoryHeader({ id }: { id: ComponentCategorySlug }) {
   }
 
   return (
-    <header className="catalog-category__header" id={id} data-index={getCategoryNumeral(id)}>
-      <Badge variant="code" className="catalog-category__code">{category.code}</Badge>
-      <div>
-        <div className="catalog-category__title-row">
-          <h1 id={`${id}-heading`}>{category.label}</h1>
-          <Badge variant="outline">{category.components.length} components</Badge>
-        </div>
-        <p>{category.description}</p>
-      </div>
+    <header className="page-header catalog-category__header" id={id}>
+      <h1 id={`${id}-heading`}>{category.label}</h1>
+      <p>{category.description}</p>
+      <p className="page-header__meta">{category.components.length} components</p>
     </header>
   );
 }
@@ -1462,12 +1477,12 @@ export function ComponentCatalog({
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   return (
-    <div className="catalog-content page-shell">
+    <div className="catalog-content">
       {category === "actions" ? (
       <section className="catalog-category" aria-labelledby="actions-heading">
         <CategoryHeader id="actions" />
         {navigation}
-        <div className="component-grid">
+        <div className="component-list">
           <ComponentSection id="button">
             <div className="demo-row">
               <Button>Start session</Button><Button variant="secondary">Review</Button><Button variant="outline">Export</Button>
@@ -1500,7 +1515,7 @@ export function ComponentCatalog({
       <section className="catalog-category" aria-labelledby="navigation-heading">
         <CategoryHeader id="navigation" />
         {navigation}
-        <div className="component-grid">
+        <div className="component-list">
           <ComponentSection id="breadcrumb">
             <Breadcrumb>
               <BreadcrumbList>
@@ -1529,7 +1544,7 @@ export function ComponentCatalog({
             </NavigationMenu>
           </ComponentSection>
 
-          <ComponentSection id="dropdown-menu">
+          <ComponentSection id="dropdown-menu" measure="control">
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="outline" />}><FoundationIcon name="organization" data-icon="inline-start" decorative />Allfit Performance<FoundationIcon name="expand" data-icon="inline-end" decorative /></DropdownMenuTrigger>
               <DropdownMenuContent>
@@ -1558,7 +1573,7 @@ export function ComponentCatalog({
             </Pagination>
           </ComponentSection>
 
-          <ComponentSection id="drawer">
+          <ComponentSection id="drawer" measure="control">
             <Drawer open={drawerOpen} onOpenChange={setDrawerOpen} swipeDirection="right">
               <DrawerTrigger render={<Button variant="outline" />}><FoundationIcon name="menu" data-icon="inline-start" decorative />Open mobile navigation</DrawerTrigger>
               <DrawerContent>
@@ -1574,7 +1589,7 @@ export function ComponentCatalog({
           </ComponentSection>
 
           <ComponentSection id="workspace-shell">
-            <WorkspaceShell className="workspace-preview" lang="es" style={{ "--sidebar-width": "15rem" } as CSSProperties}>
+            <WorkspaceShell className="workspace-preview" style={{ "--sidebar-width": "15rem" } as CSSProperties}>
                 <Sidebar collapsible="none">
                   <SidebarHeader>
                     <div className="workspace-preview__brand">
@@ -1585,16 +1600,16 @@ export function ComponentCatalog({
                   <SidebarGroup>
                     <SidebarGroupContent>
                       <SidebarMenu>
-                        <SidebarMenuItem><SidebarMenuButton isActive><FoundationIcon name="overview" decorative /><span>Panel</span><SidebarMenuBadge>3</SidebarMenuBadge></SidebarMenuButton></SidebarMenuItem>
-                        <SidebarMenuItem><SidebarMenuButton><FoundationIcon name="people" decorative /><span>Clientes</span></SidebarMenuButton></SidebarMenuItem>
-                        <SidebarMenuItem><SidebarMenuButton><FoundationIcon name="operation" decorative /><span>Agenda</span></SidebarMenuButton></SidebarMenuItem>
-                        <SidebarMenuItem><SidebarMenuButton><FoundationIcon name="training" decorative /><span>Rutinas</span></SidebarMenuButton></SidebarMenuItem>
-                        <SidebarMenuItem><SidebarMenuButton><FoundationIcon name="business" decorative /><span>Monetización</span></SidebarMenuButton></SidebarMenuItem>
+                        <SidebarMenuItem><SidebarMenuButton isActive><FoundationIcon name="overview" decorative /><span>Overview</span><SidebarMenuBadge>3</SidebarMenuBadge></SidebarMenuButton></SidebarMenuItem>
+                        <SidebarMenuItem><SidebarMenuButton><FoundationIcon name="people" decorative /><span>Clients</span></SidebarMenuButton></SidebarMenuItem>
+                        <SidebarMenuItem><SidebarMenuButton><FoundationIcon name="operation" decorative /><span>Schedule</span></SidebarMenuButton></SidebarMenuItem>
+                        <SidebarMenuItem><SidebarMenuButton><FoundationIcon name="training" decorative /><span>Programs</span></SidebarMenuButton></SidebarMenuItem>
+                        <SidebarMenuItem><SidebarMenuButton><FoundationIcon name="business" decorative /><span>Payments</span></SidebarMenuButton></SidebarMenuItem>
                       </SidebarMenu>
                     </SidebarGroupContent>
                   </SidebarGroup>
                 </SidebarContent>
-                <SidebarFooter><SidebarMenu><SidebarMenuItem><SidebarMenuButton><FoundationIcon name="settings" decorative /><span>Configuración</span></SidebarMenuButton></SidebarMenuItem></SidebarMenu></SidebarFooter>
+                <SidebarFooter><SidebarMenu><SidebarMenuItem><SidebarMenuButton><FoundationIcon name="settings" decorative /><span>Settings</span></SidebarMenuButton></SidebarMenuItem></SidebarMenu></SidebarFooter>
               </Sidebar>
               <WorkspaceMain as="div">
                 <WorkspaceHeader>
@@ -1645,20 +1660,20 @@ export function ComponentCatalog({
       <section className="catalog-category" aria-labelledby="forms-heading">
         <CategoryHeader id="forms" />
         {navigation}
-        <div className="component-grid">
-          <ComponentSection id="label">
+        <div className="component-list">
+          <ComponentSection id="label" measure="form">
             <div className="demo-stack"><Label htmlFor="standalone-label">Member search</Label><Input id="standalone-label" placeholder="Name or email" /></div>
           </ComponentSection>
 
-          <ComponentSection id="input">
+          <ComponentSection id="input" measure="form">
             <div className="demo-stack"><Input aria-label="Default input" placeholder="Default" /><Input aria-label="Disabled input" placeholder="Disabled" disabled /></div>
           </ComponentSection>
 
-          <ComponentSection id="textarea">
+          <ComponentSection id="textarea" measure="form">
             <Textarea aria-label="Coach notes" placeholder="Add a note for the next session…" />
           </ComponentSection>
 
-          <ComponentSection id="field">
+          <ComponentSection id="field" measure="form">
             <FieldGroup>
               <Field><FieldLabel htmlFor="member-email">Email</FieldLabel><Input id="member-email" type="email" aria-describedby="member-email-help" /><FieldDescription id="member-email-help">Used for access and training updates.</FieldDescription></Field>
               <Field data-invalid><FieldLabel htmlFor="member-code">Member code</FieldLabel><Input id="member-code" aria-invalid aria-errormessage="member-code-error" defaultValue="AF-" /><FieldError id="member-code-error">Enter the complete six-character member code.</FieldError></Field>
@@ -1672,27 +1687,27 @@ export function ComponentCatalog({
       <section className="catalog-category" aria-labelledby="selection-heading">
         <CategoryHeader id="selection" />
         {navigation}
-        <div className="component-grid">
-          <ComponentSection id="checkbox">
+        <div className="component-list">
+          <ComponentSection id="checkbox" measure="form">
             <Field orientation="horizontal"><Checkbox id="consent" defaultChecked /><FieldLabel htmlFor="consent">Share training history with this coach</FieldLabel></Field>
           </ComponentSection>
 
-          <ComponentSection id="radio-group">
+          <ComponentSection id="radio-group" measure="form">
             <FieldSet><FieldLegend variant="label">Training focus</FieldLegend><RadioGroup defaultValue="strength" aria-label="Training focus">{programs.map((program) => <Field key={program} orientation="horizontal"><RadioGroupItem id={`program-${program}`} value={program.toLowerCase()} /><FieldLabel htmlFor={`program-${program}`}>{program}</FieldLabel></Field>)}</RadioGroup></FieldSet>
           </ComponentSection>
 
-          <ComponentSection id="switch">
+          <ComponentSection id="switch" measure="form">
             <Field orientation="horizontal"><Switch id="progress-sharing" defaultChecked /><FieldLabel htmlFor="progress-sharing">Live progress sharing</FieldLabel></Field>
           </ComponentSection>
 
-          <ComponentSection id="toggle-group">
+          <ComponentSection id="toggle-group" measure="form">
             <FieldGroup>
               <FieldSet><FieldLegend variant="label">Interface language</FieldLegend><ToggleGroup aria-label="Interface language" defaultValue={["es"]}><ToggleGroupItem value="es">ES</ToggleGroupItem><ToggleGroupItem value="en">EN</ToggleGroupItem></ToggleGroup></FieldSet>
               <FieldSet><FieldLegend variant="label">Training signals</FieldLegend><ToggleGroup aria-label="Training signals" defaultValue={["strength"]} multiple><ToggleGroupItem value="strength">Strength</ToggleGroupItem><ToggleGroupItem value="mobility">Mobility</ToggleGroupItem><ToggleGroupItem value="conditioning" disabled>Conditioning</ToggleGroupItem></ToggleGroup></FieldSet>
             </FieldGroup>
           </ComponentSection>
 
-          <ComponentSection id="select">
+          <ComponentSection id="select" measure="form">
             <Field><FieldLabel htmlFor="program-select">Program</FieldLabel><Select defaultValue="strength"><SelectTrigger id="program-select"><SelectValue placeholder="Choose a program">{(value: string | null) => programs.find((program) => program.toLowerCase() === value) ?? value}</SelectValue></SelectTrigger><SelectContent><SelectGroup><SelectLabel>Program</SelectLabel>{programs.map((program) => <SelectItem key={program} value={program.toLowerCase()}>{program}</SelectItem>)}</SelectGroup></SelectContent></Select></Field>
           </ComponentSection>
 
@@ -1716,7 +1731,7 @@ export function ComponentCatalog({
             <Tabs defaultValue="overview"><TabsList variant="line"><TabsTrigger value="overview">Training overview</TabsTrigger><TabsTrigger value="history">Completed sessions</TabsTrigger><TabsTrigger value="permissions">Access permissions</TabsTrigger></TabsList><TabsContent value="overview">Current training summary and active plan.</TabsContent><TabsContent value="history">Completed sessions remain attached to the person.</TabsContent><TabsContent value="permissions">The person controls organizational access.</TabsContent></Tabs>
           </ComponentSection>
 
-          <ComponentSection id="choice-card">
+          <ComponentSection id="choice-card" measure="card">
             <div className="demo-grid">
               <ChoiceCard>
                 <ChoiceCardEyebrow>For me</ChoiceCardEyebrow>
@@ -1736,19 +1751,19 @@ export function ComponentCatalog({
       ) : null}
 
       {category === "data-display" ? (
-      <section className="catalog-category" aria-labelledby="data-heading">
+      <section className="catalog-category" aria-labelledby="data-display-heading">
         <CategoryHeader id="data-display" />
         {navigation}
-        <div className="component-grid">
+        <div className="component-list">
           <ComponentSection id="text"><TextSpecimen /></ComponentSection>
           <ComponentSection id="table"><TableSpecimen /></ComponentSection>
           <ComponentSection id="data-table"><DataTableSpecimen /></ComponentSection>
           <ComponentSection id="avatar"><AvatarSpecimen /></ComponentSection>
           <ComponentSection id="badge"><div className="demo-row"><Badge>Active</Badge><Badge variant="code">ACT</Badge><Badge variant="success">Synced</Badge><Badge variant="warning">Review needed</Badge><Badge variant="info">New activity</Badge><Badge variant="destructive">Access blocked</Badge></div></ComponentSection>
-          <ComponentSection id="card"><Card data-state="active"><CardHeader><CardTitle>Strength cycle</CardTitle><CardDescription>4-week program · week 2</CardDescription><CardAction><Badge>Active</Badge></CardAction></CardHeader><CardContent><strong className="metric-value">18,420 kg</strong><p className="metric-caption">Volume completed this week</p></CardContent><CardFooter><Button size="sm" variant="ghost">Open program</Button></CardFooter></Card></ComponentSection>
+          <ComponentSection id="card" measure="card"><Card data-state="active"><CardHeader><CardTitle>Strength cycle</CardTitle><CardDescription>4-week program · week 2</CardDescription><CardAction><Badge>Active</Badge></CardAction></CardHeader><CardContent><strong className="metric-value">18,420 kg</strong><p className="metric-caption">Volume completed this week</p></CardContent><CardFooter><Button size="sm" variant="ghost">Open program</Button></CardFooter></Card></ComponentSection>
           <ComponentSection id="chart"><ChartSpecimen /></ComponentSection>
           <ComponentSection id="bar-list"><BarListSpecimen /></ComponentSection>
-          <ComponentSection id="skeleton"><div className="skeleton-stack"><Skeleton className="skeleton-avatar" /><div><Skeleton className="skeleton-line skeleton-line--strong" /><Skeleton className="skeleton-line" /></div></div></ComponentSection>
+          <ComponentSection id="skeleton" measure="card"><div className="skeleton-stack"><Skeleton className="skeleton-avatar" /><div><Skeleton className="skeleton-line skeleton-line--strong" /><Skeleton className="skeleton-line" /></div></div></ComponentSection>
           <ComponentSection id="empty"><Empty className="catalog-empty"><EmptyHeader><EmptyMedia variant="icon"><FoundationIcon name="activity" decorative /></EmptyMedia><EmptyTitle>No sessions yet</EmptyTitle><EmptyDescription>Record the first session to start building this member&apos;s history.</EmptyDescription></EmptyHeader><EmptyContent><Button size="sm"><FoundationIcon name="add" data-icon="inline-start" decorative />Record session</Button></EmptyContent></Empty></ComponentSection>
         </div>
       </section>
@@ -1758,30 +1773,30 @@ export function ComponentCatalog({
       <section className="catalog-category" aria-labelledby="signature-heading">
         <CategoryHeader id="signature" />
         {navigation}
-        <div className="component-grid">
+        <div className="component-list">
           <ComponentSection id="accent-block">
             <AccentBlock className="signature-accent-demo">
-              <AccentBlockLabel>Entrenamiento programado</AccentBlockLabel>
-              <AccentBlockTitle>Fuerza — Tren superior</AccentBlockTitle>
+              <AccentBlockLabel>Scheduled session</AccentBlockLabel>
+              <AccentBlockTitle>Strength — Upper body</AccentBlockTitle>
               <AccentBlockMeta>18:00 · Factory Fitness Chapinero</AccentBlockMeta>
-              <Button className="signature-accent-demo__action">Empezar entrenamiento</Button>
+              <Button className="signature-accent-demo__action">Start session</Button>
             </AccentBlock>
           </ComponentSection>
 
-          <ComponentSection id="stat-strip">
+          <ComponentSection id="stat-strip" measure="card">
             <StatStrip>
-              <StatStripItem value="4.320" label="Volumen" />
-              <StatStripItem value="22" label="Series" />
-              <StatStripItem value="186" label="Rep." />
+              <StatStripItem value="4,320" label="Volume" />
+              <StatStripItem value="22" label="Sets" />
+              <StatStripItem value="186" label="Reps" />
             </StatStrip>
           </ComponentSection>
 
           <ComponentSection id="tick-ring">
             <div className="demo-row">
-              <TickRing value={86} size={64} aria-label="Adherencia semanal">
+              <TickRing value={86} size={64} aria-label="Weekly adherence">
                 <span className="signature-tick-demo__value">86%</span>
               </TickRing>
-              <p className="signature-tick-demo__caption">Adherencia semanal</p>
+              <p className="signature-tick-demo__caption">Weekly adherence</p>
             </div>
           </ComponentSection>
 
@@ -1793,27 +1808,27 @@ export function ComponentCatalog({
           </ComponentSection>
 
           <ComponentSection id="class-cards">
-            <div className="class-cards-demo" lang="es">
+            <div className="class-cards-demo">
               <AccentBlock>
                 <div className="class-cards-demo__top"><AccentBlockTitle>Functional 45′</AccentBlockTitle><Badge>HIIT</Badge></div>
-                <AccentBlockMeta>Vie 24 jul · 7:00 – 7:45 · Clase en vivo</AccentBlockMeta>
-                <AccentBlockMeta><strong>14/16</strong> reservas · quedan 2 cupos</AccentBlockMeta>
-                <Button className="class-cards-demo__cta">Reservar clase</Button>
+                <AccentBlockMeta>Fri, Jul 24 · 7:00 – 7:45 · Live class</AccentBlockMeta>
+                <AccentBlockMeta><strong>14/16</strong> booked · 2 spots left</AccentBlockMeta>
+                <Button className="class-cards-demo__cta">Book class</Button>
               </AccentBlock>
               <Card size="sm">
                 <CardContent>
-                  <div className="class-cards-demo__top"><span className="class-cards-demo__name">Movilidad</span><Badge variant="info">Inscrito</Badge></div>
-                  <p className="class-cards-demo__meta">Sáb 25 jul · 7:00 – 7:50 · Clase en vivo</p>
-                  <p className="class-cards-demo__meta"><strong>12/16</strong> reservas</p>
-                  <Button className="class-cards-demo__cta class-cards-demo__cta--tonal">Cancelar reserva</Button>
+                  <div className="class-cards-demo__top"><span className="class-cards-demo__name">Mobility</span><Badge variant="info">Booked</Badge></div>
+                  <p className="class-cards-demo__meta">Sat, Jul 25 · 7:00 – 7:50 · Live class</p>
+                  <p className="class-cards-demo__meta"><strong>12/16</strong> booked</p>
+                  <Button className="class-cards-demo__cta class-cards-demo__cta--tonal">Cancel booking</Button>
                 </CardContent>
               </Card>
               <Card size="sm">
                 <CardContent>
                   <div className="class-cards-demo__top"><span className="class-cards-demo__name">Yoga Flow</span><Badge variant="sport">Yoga</Badge></div>
-                  <p className="class-cards-demo__meta">Dom 26 jul · 9:00 – 10:00 · Contenido digital</p>
-                  <p className="class-cards-demo__meta">Cupos abiertos</p>
-                  <Button variant="secondary" disabled className="class-cards-demo__cta">No disponible</Button>
+                  <p className="class-cards-demo__meta">Sun, Jul 26 · 9:00 – 10:00 · Digital content</p>
+                  <p className="class-cards-demo__meta">Open spots</p>
+                  <Button variant="secondary" disabled className="class-cards-demo__cta">Unavailable</Button>
                 </CardContent>
               </Card>
             </div>
@@ -1826,10 +1841,10 @@ export function ComponentCatalog({
       <section className="catalog-category" aria-labelledby="overlays-heading">
         <CategoryHeader id="overlays" />
         {navigation}
-        <div className="component-grid">
-          <ComponentSection id="dialog"><Dialog><DialogTrigger render={<Button variant="outline" />}>Edit member</DialogTrigger><DialogContent><DialogHeader><DialogTitle>Edit member</DialogTitle><DialogDescription>Update the display name without changing training history.</DialogDescription></DialogHeader><Field><FieldLabel htmlFor="dialog-name">Display name</FieldLabel><Input id="dialog-name" defaultValue="Alex Morgan" /></Field><DialogFooter showCloseButton><Button>Save changes</Button></DialogFooter></DialogContent></Dialog></ComponentSection>
-          <ComponentSection id="alert-dialog"><AlertDialog><AlertDialogTrigger render={<Button variant="destructive" />}>Remove access</AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Remove organization access?</AlertDialogTitle><AlertDialogDescription>The person keeps their history, but this organization will no longer see it.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep access</AlertDialogCancel><AlertDialogAction variant="destructive">Remove access</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></ComponentSection>
-          <ComponentSection id="sheet"><Sheet><SheetTrigger render={<Button variant="outline" />}>Open filters</SheetTrigger><SheetContent><SheetHeader><SheetTitle>Activity filters</SheetTitle><SheetDescription>Narrow the workspace without leaving the current view.</SheetDescription></SheetHeader><div className="sheet-body"><Field><FieldLabel htmlFor="sheet-search">Member</FieldLabel><Input id="sheet-search" placeholder="Search members" /></Field></div><SheetFooter><Button>Apply filters</Button></SheetFooter></SheetContent></Sheet></ComponentSection>
+        <div className="component-list">
+          <ComponentSection id="dialog" measure="control"><Dialog><DialogTrigger render={<Button variant="outline" />}>Edit member</DialogTrigger><DialogContent><DialogHeader><DialogTitle>Edit member</DialogTitle><DialogDescription>Update the display name without changing training history.</DialogDescription></DialogHeader><Field><FieldLabel htmlFor="dialog-name">Display name</FieldLabel><Input id="dialog-name" defaultValue="Alex Morgan" /></Field><DialogFooter showCloseButton><Button>Save changes</Button></DialogFooter></DialogContent></Dialog></ComponentSection>
+          <ComponentSection id="alert-dialog" measure="control"><AlertDialog><AlertDialogTrigger render={<Button variant="destructive" />}>Remove access</AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Remove organization access?</AlertDialogTitle><AlertDialogDescription>The person keeps their history, but this organization will no longer see it.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Keep access</AlertDialogCancel><AlertDialogAction variant="destructive">Remove access</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></ComponentSection>
+          <ComponentSection id="sheet" measure="control"><Sheet><SheetTrigger render={<Button variant="outline" />}>Open filters</SheetTrigger><SheetContent><SheetHeader><SheetTitle>Activity filters</SheetTitle><SheetDescription>Narrow the workspace without leaving the current view.</SheetDescription></SheetHeader><div className="sheet-body"><Field><FieldLabel htmlFor="sheet-search">Member</FieldLabel><Input id="sheet-search" placeholder="Search members" /></Field></div><SheetFooter><Button>Apply filters</Button></SheetFooter></SheetContent></Sheet></ComponentSection>
           <ComponentSection id="tooltip"><Tooltip><TooltipTrigger render={<IconButton aria-label="About activity score" variant="outline" />}><FoundationIcon name="info" decorative /></TooltipTrigger><TooltipContent>Calculated from consistency and training load.</TooltipContent></Tooltip></ComponentSection>
           <ComponentSection id="popover"><PopoverSpecimen /></ComponentSection>
         </div>
@@ -1840,7 +1855,7 @@ export function ComponentCatalog({
       <section className="catalog-category" aria-labelledby="feedback-heading">
         <CategoryHeader id="feedback" />
         {navigation}
-        <div className="component-grid">
+        <div className="component-list">
           <ComponentSection id="progress"><ProgressSpecimen /></ComponentSection>
           <ComponentSection id="alert"><AlertSpecimen /></ComponentSection>
           <ComponentSection id="spinner"><div className="demo-row"><Spinner /><Button disabled><Spinner data-icon="inline-start" label="Saving" />Saving</Button></div></ComponentSection>

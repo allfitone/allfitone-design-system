@@ -10,6 +10,7 @@ import "@allfitone/react/tokens.css";
 import "@allfitone/react/app.css";
 import "@allfitone/react/styles.css";
 import "./globals.css";
+import "./site.css";
 import "./components.css";
 import "./foundation.css";
 
