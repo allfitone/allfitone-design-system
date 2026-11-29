@@ -1,8 +1,9 @@
 /**
  * Serves `out/` for the E2E suite the way CloudFront serves the Explorer:
- * `/` redirects to `/ui-foundation`, clean URLs map to the exported `.html`,
- * and anything missing answers the 404 page. The CloudFront Function lives in
- * the `allfitone` repository (`infra/modules/static-site`); keep the two alike.
+ * `/` answers the overview, clean URLs map to the exported `.html`, and
+ * anything missing answers the 404 page. The CloudFront Function lives in the
+ * `allfitone` repository (`infra/modules/static-site`, configured for this
+ * site in `infra/production`); keep the two alike.
  *
  *   node scripts/serve-export.mts --port 3100
  */
@@ -12,9 +13,9 @@ import { stat } from "node:fs/promises";
 import { createServer } from "node:http";
 import path from "node:path";
 
-const redirects: Record<string, { location: string; status: number }> = {
-  "/": { location: "/ui-foundation", status: 307 },
-};
+// Mirrors the `redirects` of the site's CloudFront Function. There are none:
+// the overview is served at `/`.
+const redirects: Record<string, { location: string; status: number }> = {};
 
 const root = path.resolve("out");
 const portFlag = process.argv.indexOf("--port");
@@ -33,6 +34,7 @@ const types: Record<string, string> = {
 };
 
 function exportedFile(pathname: string): string {
+  if (pathname === "/") return "/index.html";
   return pathname.lastIndexOf(".") <= pathname.lastIndexOf("/") ? `${pathname}.html` : pathname;
 }
 

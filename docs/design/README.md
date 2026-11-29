@@ -1,8 +1,8 @@
 # Ink & Signal — dirección de arte v2
 
-El showcase vive en la docs app y se sirve como ruta estática: con `npm run dev` corriendo, ábrelo en **`http://localhost:3000/design/ink-and-signal.html`**. También queda publicado en `https://ds.allfit.one/design/ink-and-signal.html`, con acceso desde **Resources → Ink & Signal** en el sidebar compartido. El archivo fuente está en `apps/docs/public/design/ink-and-signal.html`; es autocontenido, incluye las fuentes embebidas y también se puede abrir con doble clic.
+Ink & Signal es la dirección de arte de la v2 del design system. La referencia viva es el Explorer (`apps/docs`, publicado en `https://ds.allfit.one`): los fundamentos y los componentes que se ven allí son la implementación de estos principios.
 
-Es el concepto aprobado de la v2 del design system aplicado a **12 pantallas reales del producto** — 6 de Allfit OS (panel del profesional, web) y 6 de Allfit Space (app nativa React Native) — replicando el inventario funcional de factory-fitness (mismas columnas, estados y textos), en modo dark y light.
+El showcase estático original (`design/ink-and-signal.html`, el concepto aplicado a 12 pantallas del producto) se retiró del Explorer y ya no se publica; queda en el historial de git.
 
 ## Principios
 
