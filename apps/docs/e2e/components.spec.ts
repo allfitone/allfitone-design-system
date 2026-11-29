@@ -1099,6 +1099,7 @@ test("keeps typography descenders clear of scale dividers", async ({ page }) => 
 });
 
 test("composes the overview samples from canonical public components in both themes", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
 
   for (const theme of ["dark", "light"] as const) {
@@ -1121,20 +1122,41 @@ test("composes the overview samples from canonical public components in both the
   await expect(page.locator("html")).toHaveAttribute("data-afo-theme", "light");
   expect(await surfaces()).toEqual(onDark);
 
-  // No value or label of the stat strip is cut or wrapped at phone widths; the
-  // narrowest one shows two figures instead of squeezing three.
-  for (const [width, visibleStats] of [[390, 3], [320, 2]] as const) {
+  // The strip answers to the width of its card, not of the screen: beside the
+  // sidebar a card is as narrow as on a phone. A narrow card shows two figures,
+  // and every value and label keeps room to spare, so a platform whose glyphs
+  // run a little wider still fits them on one line.
+  for (const [width, visibleStats] of [
+    [320, 2],
+    [375, 2],
+    [390, 2],
+    [430, 2],
+    [480, 3],
+    [768, 3],
+    [1110, 2],
+    [1440, 3],
+  ] as const) {
     await page.setViewportSize({ width, height: 800 });
     await expect(
       page.locator('.product-sample__surface[data-afo-theme="dark"] [data-slot=stat-strip-item]:visible'),
     ).toHaveCount(visibleStats);
-    const clipped = await page.locator(".product-sample [data-slot=stat-strip-item] > div").evaluateAll((cells) =>
-      cells.filter((cell) => {
-        const fontSize = Number.parseFloat(getComputedStyle(cell).fontSize);
-        return cell.scrollWidth > cell.clientWidth || cell.getBoundingClientRect().height > fontSize * 2;
-      }).map((cell) => cell.textContent),
+    const tight = await page.locator(".product-sample [data-slot=stat-strip-item] > div").evaluateAll((cells) =>
+      cells
+        .filter((cell) => cell.getClientRects().length > 0)
+        .map((cell) => {
+          const range = document.createRange();
+          range.selectNodeContents(cell);
+          const style = getComputedStyle(cell);
+          const room = cell.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+          return {
+            text: cell.textContent,
+            spare: Math.floor(room - range.getBoundingClientRect().width),
+            wrapped: cell.getBoundingClientRect().height > Number.parseFloat(style.fontSize) * 2,
+          };
+        })
+        .filter((cell) => cell.spare < 8 || cell.wrapped),
     );
-    expect(clipped, `stat strip at ${width} px`).toEqual([]);
+    expect(tight, `stat strip at ${width} px`).toEqual([]);
   }
 });
 

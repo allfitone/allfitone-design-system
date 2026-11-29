@@ -609,8 +609,10 @@
 }
 
 /* The surface carries its own theme, so its tokens resolve to that theme
-   whatever the guide is set to. */
+   whatever the guide is set to. It is also the measure its card answers to:
+   the card is as narrow beside the sidebar as it is on a phone. */
 .product-sample__surface {
+  container-type: inline-size;
   min-width: 0;
   padding: clamp(1rem, 2.4vw, 2rem);
   border: 1px solid var(--afo-color-border-subtle);
@@ -629,6 +631,14 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
+}
+
+/* Three figures need a card about 23 rem wide. Under that the strip shows two
+   rather than squeeze a label against the edge of its cell. */
+@container (max-width: 24rem) {
+  .product-sample__stat-secondary {
+    display: none;
+  }
 }
 
 .product-sample figcaption {
@@ -702,12 +712,6 @@
   }
 
   .site-page-nav > span:empty {
-    display: none;
-  }
-}
-
-@media (max-width: 360px) {
-  .product-sample__stat-secondary {
     display: none;
   }
 }

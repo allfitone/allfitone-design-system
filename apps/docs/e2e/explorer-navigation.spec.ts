@@ -151,7 +151,8 @@ test("loads the index and category routes at the intended position", async ({ pa
   await page.goto("/components/navigation#command");
   const commandHeading = page.locator("#command h2");
   await expect(commandHeading).toBeFocused();
-  expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  // The scroll is still under way when the heading takes focus.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/components");
