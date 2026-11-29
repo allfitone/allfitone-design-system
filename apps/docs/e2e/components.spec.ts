@@ -23,6 +23,17 @@ async function verifyExplorerVersion(page: Page) {
   await expect(page.locator("body")).not.toContainText(/\bv\d+\.\d+\.\d+\b/);
 }
 
+/**
+ * The theme switch sits in the page footer, so reaching it takes the page to
+ * its end. The reader's position is put back before the test goes on.
+ */
+async function chooseTheme(page: Page, theme: "dark" | "light") {
+  const position = await page.evaluate(() => window.scrollY);
+  await page.locator(".site-footer").getByRole("button", { name: theme, exact: true }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-afo-theme", theme);
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), position);
+}
+
 async function openCategory(page: Page, category: string, heading: string) {
   await page.goto(`/components/${category}`);
   await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
@@ -165,7 +176,7 @@ test("keeps the index searchable without mounting live specimens", async ({ page
 
 test("contains dialog focus and returns it to the trigger", async ({ page }) => {
   await openCategory(page, "overlays", "Overlays");
-  await page.getByRole("button", { name: "dark", exact: true }).click();
+  await chooseTheme(page, "dark");
   const trigger = page.getByRole("button", { name: "Edit member" });
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -251,7 +262,7 @@ test("filters shared commands and composes the global dialog shortcut", async ({
 
 test("keeps popover content opaque, non-modal and collision-aware", async ({ page }) => {
   await openCategory(page, "overlays", "Overlays");
-  await page.getByRole("button", { name: "dark", exact: true }).click();
+  await chooseTheme(page, "dark");
   const specimen = page.locator("#popover");
   const trigger = specimen.getByRole("button", { name: "View member context" });
   await trigger.focus();
@@ -487,7 +498,7 @@ test("selects calendar dates and ranges with 44 px keyboard targets", async ({ p
 
 test("filters rich combobox options and exposes multiple and remote states", async ({ page }) => {
   await openCategory(page, "selection", "Selection");
-  await page.getByRole("button", { name: "dark", exact: true }).click();
+  await chooseTheme(page, "dark");
   const specimen = page.locator("#combobox");
   const leadCoach = specimen.locator("#lead-coach-combobox");
 
@@ -595,7 +606,7 @@ test("keeps table sorting, selection and result states explicit", async ({ page 
   await table.getByRole("button", { name: "Try again" }).click();
   await expect(table.getByText("Camila Torres")).toBeVisible();
 
-  await page.getByRole("button", { name: "light", exact: true }).click();
+  await chooseTheme(page, "light");
   await page.setViewportSize({ width: 320, height: 800 });
   await region.scrollIntoViewIfNeeded();
   const mobileSortStyles = await table
@@ -1062,6 +1073,46 @@ test("keeps the design system sidebar free of decorative separators", async ({ p
   await expect(page.locator('[data-sidebar="sidebar"] [data-slot="sidebar-separator"]')).toHaveCount(0);
 });
 
+test("keeps the theme switch in the page footer and out of the sidebar", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [320, 800]] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/foundations/color");
+    await expect(page.locator(".theme-toggle")).toHaveCount(1);
+    await expect(page.locator(".site-sidebar .theme-toggle")).toHaveCount(0);
+
+    const themeSwitch = page.locator(".site-footer").getByRole("group", { name: "Preview theme" });
+    for (const theme of ["light", "dark"] as const) {
+      const option = themeSwitch.getByRole("button", { name: theme, exact: true });
+      await option.click();
+      await expect(option).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator("html")).toHaveAttribute("data-afo-theme", theme);
+      const box = await option.boundingBox();
+      expect(box?.height, `${theme} at ${width} px`).toBeGreaterThanOrEqual(44);
+    }
+
+    // The footer keeps its three parts apart and inside the page at both widths.
+    const layout = await page.locator(".site-footer").evaluate((footer) => {
+      const boxes = [...footer.querySelectorAll("p, .theme-toggle, .site-footer__top")].map((part) =>
+        part.getBoundingClientRect(),
+      );
+      const overlaps = boxes.some((first, index) =>
+        boxes.slice(index + 1).some(
+          (second) =>
+            first.left < second.right &&
+            second.left < first.right &&
+            first.top < second.bottom &&
+            second.top < first.bottom,
+        ),
+      );
+      return {
+        overlaps,
+        outside: boxes.some((box) => box.left < 0 || box.right > document.documentElement.clientWidth),
+      };
+    });
+    expect(layout, `footer at ${width} px`).toEqual({ overlaps: false, outside: false });
+  }
+});
+
 test("offers the back-to-top action in the footer without covering content", async ({ page }) => {
   for (const route of ["/components", "/foundations/color"]) {
     await page.goto(route);
@@ -1115,10 +1166,10 @@ test("composes the overview samples from canonical public components in both the
     page.locator(".product-sample__surface").evaluateAll((elements) =>
       elements.map((element) => getComputedStyle(element).backgroundColor),
     );
-  await page.getByRole("button", { name: "dark", exact: true }).click();
+  await chooseTheme(page, "dark");
   const onDark = await surfaces();
   expect(onDark[0]).not.toBe(onDark[1]);
-  await page.getByRole("button", { name: "light", exact: true }).click();
+  await chooseTheme(page, "light");
   await expect(page.locator("html")).toHaveAttribute("data-afo-theme", "light");
   expect(await surfaces()).toEqual(onDark);
 
@@ -1168,7 +1219,7 @@ test("keeps the Ink & Signal signature stable in both themes", async ({ page }) 
   await expect(accent).toBeVisible();
   await expect(pulse).toBeVisible();
   const darkSignal = await accent.evaluate((element) => getComputedStyle(element).backgroundImage);
-  await page.getByRole("button", { name: "light", exact: true }).click();
+  await chooseTheme(page, "light");
   const lightSignal = await accent.evaluate((element) => getComputedStyle(element).backgroundImage);
   expect(lightSignal).toBe(darkSignal);
 });
@@ -1207,7 +1258,7 @@ test("matches the approved component index and category composition", async ({ p
   test.skip(process.platform !== "win32", "Visual baselines are canonical on Windows.");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.getByRole("button", { name: "dark", exact: true }).click();
+  await chooseTheme(page, "dark");
   await verifyExplorerVersion(page);
   await expect(page).toHaveScreenshot(
     "components-index-dark-desktop.png",
@@ -1218,7 +1269,7 @@ test("matches the approved component index and category composition", async ({ p
     "command-inline-dark-desktop.png",
   );
 
-  await page.getByRole("button", { name: "light", exact: true }).click();
+  await chooseTheme(page, "light");
   await page.setViewportSize({ width: 320, height: 800 });
   await page.goto("/components");
   await expect(page).toHaveScreenshot(
@@ -1234,11 +1285,11 @@ test("matches the approved overview and foundation composition", async ({ page }
   for (const [route, name] of [["/", "overview"], ["/foundations/color", "foundation-color"]] as const) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(route);
-    await page.getByRole("button", { name: "dark", exact: true }).click();
+    await chooseTheme(page, "dark");
     await verifyExplorerVersion(page);
     await expect(page).toHaveScreenshot(`${name}-dark-desktop.png`, fullPageScreenshotOptions);
 
-    await page.getByRole("button", { name: "light", exact: true }).click();
+    await chooseTheme(page, "light");
     await page.setViewportSize({ width: 320, height: 800 });
     await expect(page).toHaveScreenshot(`${name}-light-mobile.png`, fullPageScreenshotOptions);
   }
@@ -1247,7 +1298,7 @@ test("matches the approved overview and foundation composition", async ({ page }
 test("matches key overlay states in both themes", async ({ page }) => {
   test.skip(process.platform !== "win32", "Visual baselines are canonical on Windows.");
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole("button", { name: "dark", exact: true }).click();
+  await chooseTheme(page, "dark");
   await openCategory(page, "navigation", "Navigation");
   const commandTrigger = page.locator("#command").getByRole("button", {
     name: /Open commands/,
@@ -1274,7 +1325,7 @@ test("matches key overlay states in both themes", async ({ page }) => {
   });
   await page.keyboard.press("Escape");
 
-  await page.getByRole("button", { name: "light", exact: true }).click();
+  await chooseTheme(page, "light");
   await page.setViewportSize({ width: 320, height: 800 });
   await openCategory(page, "navigation", "Navigation");
   const mobileCommandTrigger = page.locator("#command").getByRole("button", {

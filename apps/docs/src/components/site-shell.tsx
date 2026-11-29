@@ -72,9 +72,6 @@ function SiteSidebar() {
           <AdaptiveBrandLockup />
           <span>Design System</span>
         </Link>
-        {/* Beside the brand, not in a footer: with a footer the list no longer
-            fits a 1080 px screen and its last links hide below the fold. */}
-        <ThemeToggle />
       </SidebarHeader>
 
       <SidebarContent>
@@ -108,7 +105,6 @@ function SiteSidebar() {
           </SidebarGroup>
         ))}
       </SidebarContent>
-
     </Sidebar>
   );
 }
@@ -165,10 +161,15 @@ function SiteFooter() {
       <p>
         Allfit One Design System <span>{explorerReleaseLabel}</span>
       </p>
-      <a className="site-footer__top" data-slot="back-to-top" href="#top">
-        Back to top
-        <FoundationIcon name="collapse" decorative />
-      </a>
+      {/* The theme switch lives here and not in the sidebar, which carries
+          navigation only. */}
+      <div className="site-footer__actions">
+        <ThemeToggle />
+        <a className="site-footer__top" data-slot="back-to-top" href="#top">
+          Back to top
+          <FoundationIcon name="collapse" decorative />
+        </a>
+      </div>
     </footer>
   );
 }
