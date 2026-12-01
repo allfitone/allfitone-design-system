@@ -450,10 +450,12 @@ export function ContentRow({
         />
       ) : end.kind === "date" ? (
         <View style={styles.date}>
-          <Text role="eyebrow" size="2xs" color="muted" uppercase>
+          {/* Text reads in the body face and the figure in the straight data face:
+              the italic poster is for brand headlines, never for a measured value. */}
+          <Text role="body" size="xs" color="secondary">
             {end.weekday}
           </Text>
-          <Text role="poster" size="xl">
+          <Text role="data" size="2xl">
             {end.day}
           </Text>
         </View>
