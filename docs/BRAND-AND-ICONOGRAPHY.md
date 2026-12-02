@@ -15,6 +15,8 @@ resolve through the same `iconCatalog` source mapping.
 
 A third-party mark is someone else's identity, not part of the Allfit icon vocabulary. `@allfitone/react-native/third-party` ships Instagram's glyph so a product can share to Instagram with the mark people recognise. Its geometry comes from Simple Icons under CC0-1.0, sourced from Meta's brand resources (https://about.meta.com/brand/resources/instagram). Meta's brand guidelines govern it: shown in white, black or Instagram's gradient, never recoloured into the Allfit palette and never redrawn. Allfit's own icons stay in `@allfitone/icons`.
 
+`@allfitone/react/third-party` ships Google's "G" as `GoogleGlyph`, so a Web product can offer "Continue with Google" with the mark people recognise. Its geometry and colours are copied unchanged from Google's official sign-in bundle (https://developers.google.com/static/identity/images/signin-assets.zip), where the G is identical in the light, dark and neutral files. Google's branding guidelines (https://developers.google.com/identity/branding-guidelines) govern it: always in full colour, never recoloured or redrawn, at its 20 px web size, and never on its own without a bordered button and a text label such as "Continue with Google".
+
 ## Consumption
 
 Web React projects should render brand assets from `@allfitone/react/brand` and interface icons from `@allfitone/react/icons`. Physical SVG files remain available through the underlying brand package for metadata, favicons, and export pipelines.

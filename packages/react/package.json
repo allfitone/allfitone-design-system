@@ -42,6 +42,10 @@
       "types": "./dist/tokens.d.ts",
       "import": "./dist/tokens.js"
     },
+    "./third-party": {
+      "types": "./dist/third-party.d.ts",
+      "import": "./dist/third-party.js"
+    },
     "./tokens.css": "./dist/tokens.css",
     "./app.css": "./dist/app.css",
     "./styles.css": "./dist/styles.css",

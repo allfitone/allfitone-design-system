@@ -21,6 +21,9 @@ const requiredOutputs = [
   "tokens.js",
   "tokens.d.ts",
   "tokens.js.map",
+  "third-party.js",
+  "third-party.d.ts",
+  "third-party.js.map",
   "tokens.css",
   "app.css",
   "styles.css",
@@ -124,14 +127,14 @@ if (JSON.stringify(packageJson.sideEffects) !== JSON.stringify(expectedSideEffec
   throw new Error("Only tokens.css, app.css, and styles.css may be marked as side effects.");
 }
 
-for (const entry of [".", "./app.css", "./styles.css", "./lib/utils", "./components/*"]) {
+for (const entry of [".", "./app.css", "./styles.css", "./lib/utils", "./third-party", "./components/*"]) {
   if (!packageJson.exports?.[entry]) {
     throw new Error(`Package export ${entry} is missing.`);
   }
 }
 
 await Promise.all(
-  ["index.js", "brand.js", "icons.js", "tokens.js", "lib/utils.js", ...components.map((component) => `components/${component}.js`)]
+  ["index.js", "brand.js", "icons.js", "tokens.js", "third-party.js", "lib/utils.js", ...components.map((component) => `components/${component}.js`)]
     .map((output) => import(pathToFileURL(resolve(packageRoot, "dist", output)).href)),
 );
 
