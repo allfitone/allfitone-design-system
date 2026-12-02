@@ -1,5 +1,27 @@
 # @allfitone/react-native
 
+## 0.15.0
+
+### Minor Changes
+
+- c3b51ba: Adds `BeforeAfter` (`@allfitone/react-native/before-after`): a figure as it is and as somebody proposes it, two tiles with an arrow in one card — the left quiet («Lo que registraste»), the right in the accent («Lo que propone») — with both figures in the poster face. Every label and value comes from the caller; the pair is read as one element, «<label>: <value>. <label>: <value>», or from `accessibilityLabel`. The tiles stack with the arrow pointing down from a text scale of 1.3. An optional `caption` sits above the pair and `children` go under a hairline.
+
+  Adds `NoteGroup` to `@allfitone/react-native/note`: several notes on one card, each with its own mark, kept apart by space alone. Notes inside it leave the ground to the group and draw a 16 mark centred on their first line.
+
+  `Monogram` can show a person's initials: `letters={2}` takes the first letter of the first and last words («Laura Gómez» → «LG»), `variant="solid"` fills the disc with the tone and writes in the status ink, and `size="lg"` draws it at 44. Existing callers are unchanged. `initialsOf` and `monogramLook` are exported beside `markOf`.
+
+- 0b4ab9b: `ContentRow` can draw a notice. `unread` takes the word that says the row was not yet read («Sin leer»): an accent dot sits at the end of the name's line and the word is read after the row's name, its own or the caller's `accessibilityLabel`. `note` accepts tone segments drawn on one line apart by «·» («Ayer · Vence en 29 días»), and `noteTone` gains `warning` for a deadline. The `button` trailing takes `variant: "secondary"`, the neutral pill that opens what the row reports («Ver», «Decidir»); in a row that opens, the button is also offered as the row's accessibility action so a screen reader reaches it. Existing rows are unchanged.
+
+  `ContentRow` can end in a switch: `trailing: { kind: "switch", value, onChange, disabled? }` draws `SwitchTrack` and makes the whole row the switch — pressed anywhere, read with the role `switch`, `checked` and `disabled` — and a switch that cannot move quiets the row with it.
+
+  `IconButton` takes `dot`: the accent dot on the button's corner, ringed in the canvas, for something waiting behind it. The label stays the caller's, who says what is waiting.
+
+  Adds `HeroMark` (`@allfitone/react-native/hero-mark`), the large glyph in the accent's tonal tile that heads a screen, and `Empty` (`@allfitone/react-native/empty`), the empty-state block — mark, title read as a header, phrase and an optional action — with every word from the caller.
+
+- e49b710: `ContentRow`'s `date` trailing draws the weekday in the body face and the day in the straight `data` face, no longer the tracked eyebrow and the italic poster: a measured value never takes the brand's italic.
+- ff6512a: `ContentRow` with a `preview` sets its name a step down (`sm`), as a row with an `icon` already did, so a list row's name stays under its section's title.
+- a05f8b1: Adds `SwitchTable` (`@allfitone/react-native/switch-table`): on/off settings that share channels, set out as one row per kind and one switch per column, with the columns given as data («Push», «Correo»). A row may carry a caption; a cell may be `disabled`, `locked` on (drawn on but quieted) or sit in a disabled column, and each cell is its own switch named «<row>, <column>». `Switch` now draws through the exported `SwitchTrack`, the bare track and thumb, with no visual change.
+
 ## 0.14.0
 
 ### Minor Changes
