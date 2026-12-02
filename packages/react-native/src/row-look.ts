@@ -198,17 +198,23 @@ export function rowTitleShrink(): { readonly name: 1; readonly tag: 0 } {
 export type RowSize = "md" | "sm";
 export type RowTone = "surface" | "plain" | "outlined";
 
-/** A small row sets its name a step down and its picture at 40, as a list of many does. */
+/**
+ * A small row sets its name a step down and its picture at 40, as a list of many does.
+ * A row that leads with a glyph or a picture also sets its name a step down: the leading
+ * thing already carries the row, and the name must stay under the section's title.
+ */
 export function rowDensity({
   size = "md",
   hasIcon = false,
+  hasPreview = false,
 }: {
   readonly size?: RowSize | undefined;
   readonly hasIcon?: boolean | undefined;
+  readonly hasPreview?: boolean | undefined;
 }): { readonly name: "md" | "sm"; readonly preview: 56 | 40 } {
   return size === "sm"
     ? { name: "sm", preview: 40 }
-    : { name: hasIcon ? "sm" : "md", preview: 56 };
+    : { name: hasIcon || hasPreview ? "sm" : "md", preview: 56 };
 }
 
 /** An outlined row is a link to somewhere else, so its name has the body's weight. */

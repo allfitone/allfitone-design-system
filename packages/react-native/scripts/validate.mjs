@@ -1045,9 +1045,9 @@ same(
 
 const { rowDensity, rowNameRole, rowValuePaint, rowFrame } = await import("../dist/row-look.js");
 same(
-  [rowDensity({}), rowDensity({ hasIcon: true }), rowDensity({ size: "sm" })],
-  [{ name: "md", preview: 56 }, { name: "sm", preview: 56 }, { name: "sm", preview: 40 }],
-  "A small row sets its name a step down and its picture at 40"
+  [rowDensity({}), rowDensity({ hasIcon: true }), rowDensity({ hasPreview: true }), rowDensity({ size: "sm" })],
+  [{ name: "md", preview: 56 }, { name: "sm", preview: 56 }, { name: "sm", preview: 56 }, { name: "sm", preview: 40 }],
+  "A small row sets its name a step down and its picture at 40; a glyph or a picture also takes the name a step down"
 );
 if (rowNameRole("outlined") !== "body" || rowNameRole("surface") !== "control") {
   throw new Error("An outlined row is a link and names it in the body's weight.");

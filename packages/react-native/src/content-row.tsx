@@ -295,7 +295,7 @@ export function ContentRow({
         : badgeToneColor(theme, iconTone as BadgeTone);
   const glyphGround =
     paint === "tone" ? withAlpha(glyphInk, 0.14) : theme.color.background.surfaceMuted;
-  const density = rowDensity({ size, hasIcon: icon !== undefined });
+  const density = rowDensity({ size, hasIcon: icon !== undefined, hasPreview: preview !== undefined });
   const shape = rowFrame({ tone, grouped });
   const figure = rowValuePaint({ tone: valueTone, face: valueFace });
   const frame = [
