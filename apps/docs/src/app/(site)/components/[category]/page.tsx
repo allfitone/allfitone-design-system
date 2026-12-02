@@ -3,10 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ComponentCatalog } from "@/components/component-catalog";
 import { ComponentCategoryNavigator } from "@/components/component-explorer-tools";
-import {
-  DesignSystemFooter,
-  DesignSystemLayout,
-} from "@/components/design-system-shell";
+import { Page } from "@/components/site-page";
 import {
   componentCategorySlugs,
   getComponentCategory,
@@ -41,23 +38,11 @@ export default async function ComponentCategoryPage({ params }: CategoryPageProp
   const metadata = getComponentCategory(category);
 
   return (
-    <DesignSystemLayout
-      current="components"
-      id="category-top"
-      className="design-system-workspace component-guide component-category-guide"
-      label={metadata.label}
-      homeHref="/components"
-      topHref={`#${metadata.slug}`}
-      skipHref={`#${metadata.components[0]?.id ?? metadata.slug}`}
-      skipLabel={`Skip to ${metadata.label} components`}
-    >
-      <div className="design-system-content component-guide__content">
-        <ComponentCatalog
-          category={metadata.slug}
-          navigation={<ComponentCategoryNavigator category={metadata.slug} />}
-        />
-        <DesignSystemFooter label={`${metadata.label} components`} />
-      </div>
-    </DesignSystemLayout>
+    <Page className="component-category-guide">
+      <ComponentCatalog
+        category={metadata.slug}
+        navigation={<ComponentCategoryNavigator category={metadata.slug} />}
+      />
+    </Page>
   );
 }

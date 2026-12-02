@@ -21,7 +21,6 @@ export type ComponentCatalogItem = {
 
 export type ComponentCategory = {
   slug: ComponentCategorySlug;
-  code: string;
   label: string;
   description: string;
   icon: IconName;
@@ -47,7 +46,6 @@ const item = (
 export const componentCategories = [
   {
     slug: "actions",
-    code: "ACT",
     label: "Actions",
     description: "Clear hierarchy, persistent focus and movement-sized targets.",
     icon: "add",
@@ -58,7 +56,6 @@ export const componentCategories = [
   },
   {
     slug: "navigation",
-    code: "NAV",
     label: "Navigation",
     description: "Current location stays explicit across dense workspaces, nested resources and mobile transitions.",
     icon: "menu",
@@ -75,7 +72,6 @@ export const componentCategories = [
   },
   {
     slug: "forms",
-    code: "FRM",
     label: "Forms",
     description: "Persistent labels, explicit errors and resilient text entry.",
     icon: "edit",
@@ -88,7 +84,6 @@ export const componentCategories = [
   },
   {
     slug: "selection",
-    code: "SEL",
     label: "Selection",
     description: "State is visible through shape, position and semantics—not color alone.",
     icon: "check",
@@ -108,7 +103,6 @@ export const componentCategories = [
   },
   {
     slug: "data-display",
-    code: "DAT",
     label: "Data display",
     description: "Compact information that stays readable under pressure.",
     icon: "business",
@@ -127,7 +121,6 @@ export const componentCategories = [
   },
   {
     slug: "signature",
-    code: "SIG",
     label: "Signature",
     description: "Ink & Signal brand elements: one signal per screen, athletic numerals and the pulse motif.",
     icon: "activity",
@@ -136,12 +129,11 @@ export const componentCategories = [
       item("signature", "stat-strip", "StatStrip", "Big session metrics divided by hairlines, set in condensed tabular numerals.", "@allfitone/react/components/stat-strip", ["Tabular numerals", "Hairline dividers", "Equal-width items", "Long values"]),
       item("signature", "tick-ring", "TickRing", "Bezel-style progress built from tick dashes with a single signal arc.", "@allfitone/react/components/tick-ring", ["role=meter", "0–100 clamp", "Center label slot", "Reference geometry"]),
       item("signature", "pulse-mark", "PulseMark", "The training signal remains a secondary interface motif, separate from the canonical product logos.", "@allfitone/react/components/pulse-mark", ["aria-hidden by default", "Optional label", "currentColor stroke"]),
-      item("signature", "class-cards", "Class cards", "Patrón de reservas del producto: clase destacada, inscrita y no disponible — AccentBlock, Card, Badge y Button compuestos.", "@allfitone/react (composición)", ["Destacada única", "Estados de reserva", "CTA invertido", "Dark / light"]),
+      item("signature", "class-cards", "Class cards", "The product's booking pattern: a featured class, a booked class and an unavailable one, composed from AccentBlock, Card, Badge and Button.", "Composition of four components", ["One featured class", "Booking states", "Inverted call to action", "Dark / light"]),
     ],
   },
   {
     slug: "overlays",
-    code: "OVR",
     label: "Overlays",
     description: "Focus enters with intent and returns predictably to the trigger.",
     icon: "panel",
@@ -155,7 +147,6 @@ export const componentCategories = [
   },
   {
     slug: "feedback",
-    code: "FDB",
     label: "Feedback",
     description: "Progress and outcomes are announced without stealing focus.",
     icon: "info",
@@ -175,28 +166,6 @@ export const componentCatalogItems = componentCategories.flatMap((category) => c
 const categoriesBySlug = new Map(componentCategories.map((category) => [category.slug, category]));
 const itemsById = new Map(componentCatalogItems.map((component) => [component.id, component]));
 
-function pad(value: number) {
-  return String(value).padStart(2, "0");
-}
-
-/**
- * Catalog numerals are derived from the canonical category order so a numeral
- * identifies the same entry on every route. Category pages render one section
- * at a time, so they cannot be produced by a per-page CSS counter.
- */
-const categoryNumerals = new Map(
-  componentCategories.map((category, index) => [category.slug, pad(index + 1)] as const),
-);
-
-const componentNumerals = new Map(
-  componentCategories.flatMap((category, categoryIndex) =>
-    category.components.map(
-      (component, componentIndex) =>
-        [component.id, `${pad(categoryIndex + 1)}.${pad(componentIndex + 1)}`] as const,
-    ),
-  ),
-);
-
 export function isComponentCategorySlug(value: string): value is ComponentCategorySlug {
   return categoriesBySlug.has(value as ComponentCategorySlug);
 }
@@ -213,12 +182,7 @@ export function getComponentHref(component: ComponentCatalogItem) {
   return `/components/${component.category}#${component.id}`;
 }
 
-/** Two-digit category numeral, e.g. `03` for Forms. */
-export function getCategoryNumeral(slug: ComponentCategorySlug) {
-  return categoryNumerals.get(slug)!;
-}
-
-/** Composite `category.component` numeral, e.g. `03.02` for Input. */
-export function getComponentNumeral(id: string) {
-  return componentNumerals.get(id) ?? "";
+/** A composition documents several components at once and has no import of its own. */
+export function hasImportPath(component: ComponentCatalogItem) {
+  return component.importPath.startsWith("@allfitone/react/");
 }

@@ -4,14 +4,12 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   startTransition,
-  useCallback,
   useDeferredValue,
   useEffect,
   useMemo,
   useState,
 } from "react";
 
-import { Badge } from "@allfitone/react/components/badge";
 import { Button, buttonVariants } from "@allfitone/react/components/button";
 import {
   Command,
@@ -39,11 +37,9 @@ import { FoundationIcon } from "@allfitone/react/icons";
 import {
   componentCatalogItems,
   componentCategories,
-  getCategoryNumeral,
   getComponentById,
   getComponentCategory,
   getComponentHref,
-  getComponentNumeral,
   isComponentCategorySlug,
   type ComponentCatalogItem,
   type ComponentCategorySlug,
@@ -87,6 +83,11 @@ export function LegacyCatalogHashRedirect() {
   return null;
 }
 
+/**
+ * The whole catalog on one page, grouped by category. Search and the category
+ * filter narrow the same list instead of swapping it for another view, so the
+ * reader never loses the map while looking for one entry.
+ */
 export function ComponentIndex() {
   const router = useRouter();
   const pathname = usePathname();
@@ -112,121 +113,108 @@ export function ComponentIndex() {
     startTransition(() => router.replace(nextUrl, { scroll: false }));
   };
 
-  const results = useMemo(() => {
+  const groups = useMemo(() => {
     const normalizedQuery = normalizeSearch(deferredQuery);
-    return componentCatalogItems.filter((component) =>
-      (category === "all" || component.category === category) &&
-      matchesSearch(component, normalizedQuery),
-    );
+
+    return componentCategories
+      .filter((item) => category === "all" || item.slug === category)
+      .map((item) => ({
+        category: item,
+        components: item.components.filter((component) => matchesSearch(component, normalizedQuery)),
+      }))
+      .filter((group) => group.components.length > 0);
   }, [category, deferredQuery]);
 
-  const isBrowsingComponents = query.trim().length > 0 || category !== "all";
+  const resultCount = groups.reduce((count, group) => count + group.components.length, 0);
+  const isFiltered = query.trim().length > 0 || category !== "all";
 
   return (
-    <section className="component-manifest component-index" aria-labelledby="component-index-title">
-      <header className="component-manifest__header">
-        <div>
-          <span className="component-manifest__pulse" aria-hidden="true" />
-          <span id="component-index-title">Find a component</span>
+    <div className="component-index">
+      <form className="component-index__toolbar" role="search" onSubmit={(event) => event.preventDefault()}>
+        <div className="component-index__search">
+          <label htmlFor="component-search">Search by name, contract or import</label>
+          <div className="search-control">
+            <FoundationIcon name="search" decorative />
+            <Input
+              id="component-search"
+              type="search"
+              placeholder="Button, focus return, 44 px…"
+              value={query}
+              onChange={(event) => {
+                const nextQuery = event.target.value;
+                setQuery(nextQuery);
+                updateUrl(nextQuery, category);
+              }}
+            />
+          </div>
         </div>
-        <Badge variant="outline">{componentCatalogItems.length} components</Badge>
-      </header>
 
-      <form className="component-index__search" role="search" onSubmit={(event) => event.preventDefault()}>
-        <label htmlFor="component-search">Search by name, contract or import</label>
-        <div className="component-index__search-control">
-          <FoundationIcon name="search" decorative />
-          <Input
-            id="component-search"
-            type="search"
-            placeholder="Button, focus return, 44 px…"
-            value={query}
-            onChange={(event) => {
-              const nextQuery = event.target.value;
-              setQuery(nextQuery);
-              updateUrl(nextQuery, category);
+        <div className="component-index__filter">
+          <label htmlFor="component-category-filter">Category</label>
+          <Select
+            value={category}
+            onValueChange={(value) => {
+              const nextCategory = value as ComponentCategorySlug | "all";
+              setCategory(nextCategory);
+              updateUrl(query, nextCategory);
             }}
-          />
+          >
+            <SelectTrigger id="component-category-filter">
+              <SelectValue>
+                {(value: ComponentCategorySlug | "all") =>
+                  value === "all" ? "All categories" : getComponentCategory(value).label
+                }
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectLabel>Categories</SelectLabel>
+                <SelectItem value="all">All categories</SelectItem>
+                {componentCategories.map((item) => (
+                  <SelectItem key={item.slug} value={item.slug}>
+                    {item.label}
+                  </SelectItem>
+                ))}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
         </div>
       </form>
 
-      <div className="component-index__filters">
-        <label htmlFor="component-category-filter">Category</label>
-        <Select
-          value={category}
-          onValueChange={(value) => {
-            const nextCategory = value as ComponentCategorySlug | "all";
-            setCategory(nextCategory);
-            updateUrl(query, nextCategory);
-          }}
-        >
-          <SelectTrigger id="component-category-filter">
-            <SelectValue>
-              {(value: ComponentCategorySlug | "all") =>
-                value === "all" ? "All categories" : getComponentCategory(value).label
-              }
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Categories</SelectLabel>
-              <SelectItem value="all">All categories</SelectItem>
-              {componentCategories.map((item) => (
-                <SelectItem key={item.slug} value={item.slug}>
-                  {item.label}
-                </SelectItem>
+      <p className="component-index__count" role="status">
+        {isFiltered
+          ? `${resultCount} of ${componentCatalogItems.length} components`
+          : `${componentCatalogItems.length} components`}
+      </p>
+
+      {groups.length > 0 ? (
+        groups.map(({ category: group, components }) => (
+          <section className="component-index__group" key={group.slug} aria-labelledby={`index-${group.slug}`}>
+            <header>
+              <h2 id={`index-${group.slug}`}>
+                <Link href={`/components/${group.slug}`}>
+                  {group.label}
+                  <FoundationIcon name="forward" decorative />
+                </Link>
+              </h2>
+              <p>{group.description}</p>
+            </header>
+            <ul className="component-index__list">
+              {components.map((component) => (
+                <li key={component.id}>
+                  <Link href={getComponentHref(component)}>
+                    <strong>{component.title}</strong>
+                    <span>{component.description}</span>
+                  </Link>
+                </li>
               ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <div
-        className="component-manifest__list"
-        data-view={isBrowsingComponents ? "results" : "categories"}
-        aria-live="polite"
-      >
-        {isBrowsingComponents ? (
-          results.length > 0 ? (
-            results.map((component) => (
-              <Link key={component.id} href={getComponentHref(component)}>
-                <span className="component-manifest__numeral" aria-hidden="true">
-                  {getComponentNumeral(component.id)}
-                </span>
-                <span className="component-manifest__code">{getComponentCategory(component.category).code}</span>
-                <span className="component-index__result-copy">
-                  <strong>{component.title}</strong>
-                  <small>{component.importPath}</small>
-                </span>
-                <FoundationIcon name="forward" decorative />
-              </Link>
-            ))
-          ) : (
-            <p className="component-index__empty">No components match this search. Try a component name or contract term.</p>
-          )
-        ) : (
-          componentCategories.map((item) => (
-            <Link key={item.slug} href={`/components/${item.slug}`}>
-              <span className="component-manifest__numeral" aria-hidden="true">
-                {getCategoryNumeral(item.slug)}
-              </span>
-              <span className="component-manifest__code">{item.code}</span>
-              <span className="component-index__result-copy">
-                <strong>{item.label}</strong>
-                <small>{item.components.length} components</small>
-              </span>
-              <FoundationIcon name="forward" decorative />
-            </Link>
-          ))
-        )}
-      </div>
-
-      <dl className="component-manifest__contract">
-        <div><dt>Target</dt><dd>44 px</dd></div>
-        <div><dt>Baseline</dt><dd>WCAG 2.2 AA</dd></div>
-        <div><dt>Runtime</dt><dd>React 19</dd></div>
-      </dl>
-    </section>
+            </ul>
+          </section>
+        ))
+      ) : (
+        <p className="page-empty">No components match this search. Try a component name or contract term.</p>
+      )}
+    </div>
   );
 }
 
@@ -235,7 +223,7 @@ function focusComponent(id: string, behavior: ScrollBehavior = "smooth") {
   if (!target) return;
 
   target.scrollIntoView({ behavior, block: "start" });
-  const heading = target.querySelector<HTMLElement>("h3");
+  const heading = target.querySelector<HTMLElement>("h2");
   window.requestAnimationFrame(() => heading?.focus({ preventScroll: true }));
 }
 
@@ -278,7 +266,7 @@ function ComponentSearchDialog({
         <CommandList>
           <CommandEmpty>No components match this search.</CommandEmpty>
           {componentCategories.map((item) => (
-            <CommandGroup key={item.slug} heading={`${getCategoryNumeral(item.slug)} · ${item.label}`}>
+            <CommandGroup key={item.slug} heading={item.label}>
               {item.components.map((component) => (
                 <CommandItem
                   key={component.id}
@@ -287,7 +275,6 @@ function ComponentSearchDialog({
                 >
                   <FoundationIcon name={item.icon} decorative />
                   <span>{component.title}</span>
-                  <CommandShortcut>{getComponentNumeral(component.id)}</CommandShortcut>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -370,14 +357,14 @@ export function ComponentCategoryNavigator({ category }: { category: ComponentCa
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const goToComponent = useCallback((component: ComponentCatalogItem) => {
+  const goToComponent = (component: ComponentCatalogItem) => {
     window.history.pushState(null, "", `#${component.id}`);
     setActiveId(component.id);
     focusComponent(
       component.id,
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     );
-  }, []);
+  };
 
   const renderStep = (component: ComponentCatalogItem | undefined, direction: "back" | "forward") => {
     const label = direction === "back" ? "Previous component" : "Next component";
@@ -408,15 +395,10 @@ export function ComponentCategoryNavigator({ category }: { category: ComponentCa
 
   return (
     <nav className="component-local-nav" aria-label={`${categoryMeta.label} component navigation`}>
-      <div className="component-local-nav__location">
-        <span className="component-local-nav__numeral" aria-hidden="true">
-          {activeComponent ? getComponentNumeral(activeComponent.id) : getCategoryNumeral(category)}
-        </span>
-        <span className="component-local-nav__breadcrumb">
-          <span>Viewing</span>
-          <strong>{activeComponent?.title ?? categoryMeta.label}</strong>
-        </span>
-      </div>
+      <p className="component-local-nav__location">
+        <span>Viewing</span>
+        <strong>{activeComponent?.title ?? categoryMeta.label}</strong>
+      </p>
 
       <Select
         value={category}
