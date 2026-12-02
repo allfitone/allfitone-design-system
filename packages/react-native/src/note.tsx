@@ -20,18 +20,33 @@
  * an outline rather than a ground, its mark at 16 beside the small phrase. `align="center"`
  * sits a note in the middle of what it closes, such as «Solo tú la ves» under a camera.
  *
+ * **`NoteGroup` sets several notes on one card**, each with its own mark — «Nada cambia
+ * hasta que aceptes», «Si aceptas, tu registro original se guarda» — kept apart by
+ * space alone, never a hairline: they are one explanation in parts, not a list of
+ * separate things. The group owns the surface, so the notes inside drop their own
+ * ground, outline and tile, and draw a 16 mark on their first line.
+ *
  * The mark is decorative: the phrase says everything, and a screen reader reads only it.
  */
 
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import type { ReactNode } from "react";
+import { Children, createContext, useContext, type ReactNode } from "react";
 
 import { FoundationIcon, type IconName } from "./icons.js";
-import { noteAlign, noteLook, type NoteSize } from "./note-look.js";
+import {
+  NOTE_GROUP_GAP,
+  noteAlign,
+  noteLook,
+  noteMarkOffset,
+  type NoteSize,
+} from "./note-look.js";
 import { Text } from "./text.js";
 import { useTheme } from "./theme.js";
 
 export type { NoteSize } from "./note-look.js";
+
+/** Set by `NoteGroup`, so its notes leave the ground to the group. */
+const InGroup = createContext(false);
 
 export type NoteProps = {
   readonly children: ReactNode;
@@ -66,8 +81,9 @@ export function Note({
   style,
 }: NoteProps) {
   const theme = useTheme();
+  const grouped = useContext(InGroup);
   const placed = noteAlign(align);
-  const look = noteLook({ size, boxed, accent, tile, outlined });
+  const look = noteLook({ size, boxed, accent, tile, outlined, grouped });
   const mark = (
     <FoundationIcon
       name={icon}
@@ -87,6 +103,7 @@ export function Note({
           ? [styles.boxed, { backgroundColor: theme.color.background.surfaceMuted }]
           : null,
         look.outlined ? [styles.outlined, { borderColor: theme.color.border.subtle }] : null,
+        grouped ? styles.grouped : null,
         { justifyContent: placed.justify },
         style,
       ]}
@@ -104,7 +121,15 @@ export function Note({
           {mark}
         </View>
       ) : (
-        <View style={look.textSize === "xs" && !look.outlined ? styles.smallMark : null}>
+        <View
+          style={
+            grouped
+              ? { marginTop: noteMarkOffset(look) }
+              : look.textSize === "xs" && !look.outlined
+                ? styles.smallMark
+                : null
+          }
+        >
           {mark}
         </View>
       )}
@@ -116,6 +141,36 @@ export function Note({
       >
         {children}
       </Text>
+    </View>
+  );
+}
+
+/** Several notes on one card, apart by space alone; each child is a `Note`. */
+export function NoteGroup({
+  children,
+  testID,
+  style,
+}: {
+  readonly children: ReactNode;
+  readonly testID?: string;
+  readonly style?: StyleProp<ViewStyle>;
+}) {
+  const theme = useTheme();
+  return (
+    <View
+      testID={testID}
+      style={[
+        styles.group,
+        {
+          backgroundColor: theme.color.background.surface,
+          borderColor: theme.color.border.subtle,
+          borderRadius: theme.semanticRadius.panel,
+          paddingHorizontal: theme.semanticSpacing.cardInset,
+        },
+        style,
+      ]}
+    >
+      <InGroup.Provider value>{Children.toArray(children)}</InGroup.Provider>
     </View>
   );
 }
@@ -137,4 +192,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   phrase: { flex: 1 },
+  // Top-aligned with a gap of 12 at either size, so a mark sits on a long phrase's first line.
+  grouped: { alignItems: "flex-start", gap: 12 },
+  group: { borderWidth: 1, paddingVertical: 14, gap: NOTE_GROUP_GAP },
 });

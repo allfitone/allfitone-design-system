@@ -30,6 +30,10 @@ const importableOutputs = [
   "chip-look.js",
   "disclosure-look.js",
   "alert-look.js",
+  "switch-look.js",
+  "monogram-look.js",
+  "before-after-look.js",
+  "hero-mark-look.js",
 ];
 const nativeOnlyOutputs = [
   "badge.js",
@@ -45,6 +49,10 @@ const nativeOnlyOutputs = [
   "selectable-tile.js",
   "requirement-list.js",
   "switch.js",
+  "switch-table.js",
+  "before-after.js",
+  "hero-mark.js",
+  "empty.js",
   "record-card.js",
   "disclosure-button.js",
   "brand.js",
@@ -1037,9 +1045,9 @@ same(
 
 const { rowDensity, rowNameRole, rowValuePaint, rowFrame } = await import("../dist/row-look.js");
 same(
-  [rowDensity({}), rowDensity({ hasIcon: true }), rowDensity({ size: "sm" })],
-  [{ name: "md", preview: 56 }, { name: "sm", preview: 56 }, { name: "sm", preview: 40 }],
-  "A small row sets its name a step down and its picture at 40"
+  [rowDensity({}), rowDensity({ hasIcon: true }), rowDensity({ hasPreview: true }), rowDensity({ size: "sm" })],
+  [{ name: "md", preview: 56 }, { name: "sm", preview: 56 }, { name: "sm", preview: 56 }, { name: "sm", preview: 40 }],
+  "A small row sets its name a step down and its picture at 40; a glyph or a picture also takes the name a step down"
 );
 if (rowNameRole("outlined") !== "body" || rowNameRole("surface") !== "control") {
   throw new Error("An outlined row is a link and names it in the body's weight.");
@@ -1076,6 +1084,295 @@ same(
   [{ justify: "flex-start", grow: true }, { justify: "center", grow: false }],
   "A centred note sits in the middle and its phrase stops filling the row («Solo tú la ves»)"
 );
+
+// A switch keeps its look whether it stands alone or sits in a SwitchTable cell.
+const {
+  switchPaint,
+  switchTrackLook,
+  switchCellState,
+  switchCellName,
+  SWITCH_COLUMN_WIDTH,
+  SWITCH_CELL_HEIGHT,
+} = await import("../dist/switch-look.js");
+same(
+  [
+    switchPaint({ value: true }),
+    switchPaint({ value: false }),
+    switchPaint({ value: true, disabled: true }),
+    switchPaint({ value: false, locked: true }),
+  ],
+  ["on", "off", "disabled", "locked"],
+  "A switch is on, off, unavailable or held on"
+);
+same(
+  ["on", "off", "disabled", "locked"].map(switchTrackLook),
+  [
+    { track: "accent", thumb: "onAccent", opacity: 1 },
+    { track: "field", thumb: "muted", opacity: 1 },
+    { track: "field", thumb: "muted", opacity: 0.5 },
+    { track: "accent", thumb: "onAccent", opacity: 0.5 },
+  ],
+  "A locked switch keeps the accent, dimmed; a disabled one goes quiet whatever its value"
+);
+same(
+  [switchCellState({ value: true }), switchCellState({ value: false })],
+  [
+    { checked: true, interactive: true, paint: "on" },
+    { checked: false, interactive: true, paint: "off" },
+  ],
+  "An ordinary cell reports its value and can be changed"
+);
+same(
+  switchCellState({ value: false, locked: true }),
+  { checked: true, interactive: false, paint: "locked" },
+  "A locked cell stays on and cannot be turned off («Seguridad»)"
+);
+same(
+  switchCellState({ value: true, disabled: true }),
+  { checked: true, interactive: false, paint: "disabled" },
+  "A disabled cell keeps its value but cannot change («Push» without permission)"
+);
+same(
+  switchCellState({ value: false }, true),
+  { checked: false, interactive: false, paint: "disabled" },
+  "A disabled column disables every cell in it"
+);
+same(
+  switchCellState({ value: true, locked: true }, true),
+  { checked: true, interactive: false, paint: "disabled" },
+  "A channel that cannot be used is unavailable even for a locked row"
+);
+if (switchCellName("Permisos", "Correo") !== "Permisos, Correo") {
+  throw new Error("A cell is named by its row, then its column: «Permisos, Correo».");
+}
+if (
+  SWITCH_COLUMN_WIDTH < getNativeTouchTarget("android") ||
+  SWITCH_CELL_HEIGHT < getNativeTouchTarget("android") ||
+  SWITCH_CELL_HEIGHT < getNativeTouchTarget("ios")
+) {
+  throw new Error("A SwitchTable cell must reach the 44 pt and 48 dp targets.");
+}
+
+// A monogram shows one letter for a routine and two initials for a person.
+const { markOf, initialsOf, monogramLook } = await import("../dist/monogram-look.js");
+same(
+  [markOf("Empuje"), markOf("3 días fuerza"), markOf("  "), markOf("123")],
+  ["E", "D", "·", "1"],
+  "A routine keeps its first real letter"
+);
+same(
+  [
+    initialsOf("Laura Gómez"),
+    initialsOf("María José García López"),
+    initialsOf("  andrés   peña "),
+    initialsOf("Laura"),
+    initialsOf("Laura 2"),
+    initialsOf("Laura Gómez", 1),
+    initialsOf("Óscar Ñúñez"),
+  ],
+  ["LG", "ML", "AP", "L", "L", "L", "ÓÑ"],
+  "A person's initials are the first letters of the first and last words, never invented"
+);
+same(
+  [monogramLook({}), monogramLook({ size: "sm" })],
+  [
+    { side: 36, textSize: "sm", fill: "tonal", ink: "tone" },
+    { side: 28, textSize: "xs", fill: "tonal", ink: "tone" },
+  ],
+  "Existing monograms keep their size and tonal look"
+);
+same(
+  monogramLook({ size: "lg", variant: "solid" }),
+  { side: 44, textSize: "sm", fill: "tone", ink: "onStatus" },
+  "A solid monogram fills with the tone and writes in the status ink («LG»)"
+);
+
+// A before and after pair reads as one sentence of the caller's words and stacks at large text.
+const { beforeAfterLayout, beforeAfterReading, BEFORE_AFTER_STACK_SCALE } = await import(
+  "../dist/before-after-look.js"
+);
+same(
+  beforeAfterReading(
+    { label: "Lo que registraste", value: "100 kg × 6" },
+    { label: "Lo que propone", value: "100 kg × 8" }
+  ),
+  "Lo que registraste: 100 kg × 6. Lo que propone: 100 kg × 8",
+  "The pair is read as label and value, before then after, with no word of its own"
+);
+same(
+  [beforeAfterLayout(1), beforeAfterLayout(1.29), beforeAfterLayout(BEFORE_AFTER_STACK_SCALE), beforeAfterLayout(2)],
+  [
+    { direction: "row", arrowTurn: 0 },
+    { direction: "row", arrowTurn: 0 },
+    { direction: "column", arrowTurn: 90 },
+    { direction: "column", arrowTurn: 90 },
+  ],
+  "The tiles sit side by side, and stack with the arrow down at a large text scale"
+);
+
+// A note inside a NoteGroup leaves the ground to the group and marks its first line.
+const { noteMarkOffset, NOTE_GROUP_GAP } = await import("../dist/note-look.js");
+same(
+  [
+    noteLook({ grouped: true, accent: true }),
+    noteLook({ grouped: true, size: "md", boxed: true, tile: true, outlined: true }),
+  ],
+  [
+    { textSize: "xs", iconSize: 16, boxed: false, tile: false, accent: true, outlined: false },
+    { textSize: "sm", iconSize: 16, boxed: false, tile: false, accent: false, outlined: false },
+  ],
+  "A grouped note draws a 16 mark and no ground, outline or tile of its own"
+);
+same(
+  [
+    noteMarkOffset(noteLook({ grouped: true })),
+    noteMarkOffset(noteLook({ grouped: true, size: "md" })),
+    noteMarkOffset(noteLook({})),
+  ],
+  [1, 2.5, 3],
+  "A mark is centred on the first line of its phrase"
+);
+if (NOTE_GROUP_GAP !== 12) {
+  throw new Error("Notes in a group stand 12 apart, by space alone.");
+}
+
+// A notice row: the unread word joins the name, the note may carry a deadline, the
+// trailing button may be the neutral pill, and a row ending in a switch is the switch.
+const {
+  rowTarget,
+  rowAccessibleName,
+  rowOpacity,
+  rowNoteSegments,
+  rowNoteSpoken,
+  rowButtonVariant,
+  ROW_UNREAD_DOT,
+  ROW_NOTE_SEPARATOR,
+} = await import("../dist/row-look.js");
+same(
+  [
+    rowAccessibleName({ name: "Bodytech Chicó te invita" }),
+    rowAccessibleName({ name: "Bodytech Chicó te invita", unread: "Sin leer" }),
+    rowAccessibleName({ name: "x", accessibilityLabel: "Bodytech Chicó te invita. Hace 5 min", unread: "Sin leer" }),
+  ],
+  ["Bodytech Chicó te invita", "Bodytech Chicó te invita, Sin leer", "Bodytech Chicó te invita. Hace 5 min, Sin leer"],
+  "The unread word is read after the row's name, its own or the caller's"
+);
+same(
+  [
+    rowTarget(true, "chevron"),
+    rowTarget(false, "none"),
+    rowTarget(true, "button"),
+    rowTarget(false, "button"),
+    rowTarget(false, "switch"),
+    rowTarget(true, "switch"),
+  ],
+  ["button", "none", "button", "none", "switch", "switch"],
+  "A row that ends in a switch is the switch, whether or not it opens anything"
+);
+const flip = { kind: "switch", value: false, onChange: () => {} };
+if (resolveRowTrailing(false, flip) !== flip || rowTextLines("switch") !== 2) {
+  throw new Error("A row that only reports keeps its switch, and lets its words wrap beside it.");
+}
+same(
+  [
+    rowOpacity({ target: "switch", disabled: true }),
+    rowOpacity({ target: "switch" }),
+    rowOpacity({ target: "button", disabled: true }),
+  ],
+  [0.5, 1, 1],
+  "A switch that cannot move quiets its row («Publicar en Apple Health · pronto»)"
+);
+same(
+  [
+    rowNoteSegments(undefined),
+    rowNoteSegments("En Fuerza básica"),
+    rowNoteSegments("Hace 5 min", "quiet"),
+    rowNoteSegments([{ text: "Ayer" }, { text: "Vence en 29 días", tone: "warning" }, { text: " " }], "quiet"),
+  ],
+  [
+    [],
+    [{ text: "En Fuerza básica", tone: "accent" }],
+    [{ text: "Hace 5 min", tone: "quiet" }],
+    [{ text: "Ayer", tone: "quiet" }, { text: "Vence en 29 días", tone: "warning" }],
+  ],
+  "A note is one phrase or tone segments; an empty segment leaves no lone separator"
+);
+same(
+  [rowNoteSpoken([]), rowNoteSpoken([{ text: "Ayer" }, { text: "Vence en 29 días" }])],
+  [undefined, "Ayer, Vence en 29 días"],
+  "A note's segments are read in order with a pause, never the drawn separator"
+);
+if (ROW_NOTE_SEPARATOR.trim() !== "·" || ROW_UNREAD_DOT !== 8) {
+  throw new Error("Segments are drawn apart by «·» and the unread dot is 8.");
+}
+same(
+  [rowButtonVariant(undefined), rowButtonVariant("secondary")],
+  ["quietDanger", "secondary"],
+  "A row's button stays the quiet danger unless the row asks for the neutral pill («Ver»)"
+);
+same(
+  buttonLook("secondary"),
+  { fill: "secondary", edge: "subtle", ink: "onSecondary", gradient: false, shadow: true },
+  "The neutral pill a notice opens with is the secondary button, never the accent"
+);
+const rowSource = await readFile(resolve(packageRoot, "src/content-row.tsx"), "utf8");
+if (!rowSource.includes("SwitchTrack") || !rowSource.includes('accessibilityRole="switch"')) {
+  throw new Error("A row's switch must draw through SwitchTrack and be read as a switch.");
+}
+if (!rowSource.includes("accessibilityActions")) {
+  throw new Error("A row that opens must offer its trailing button as an accessibility action.");
+}
+
+// The dot on an icon button sits on the corner's arc, ringed in the canvas, and inside
+// the shape when the button clips its gradient.
+const { iconButtonDot, ICON_BUTTON_DOT, ICON_BUTTON_DOT_RING } = await import(
+  "../dist/icon-button-look.js"
+);
+same(
+  [
+    iconButtonDot({ box: 44, radius: 22, glyph: 16, bare: false }),
+    iconButtonDot({ box: 36, radius: 18, glyph: 16, bare: false }),
+    iconButtonDot({ box: 36, radius: 18, glyph: 16, bare: false, clipped: true }),
+    iconButtonDot({ box: 44, radius: 22, glyph: 24, bare: true }),
+    iconButtonDot({ box: 16, radius: 8, glyph: 16, bare: true }),
+  ],
+  [
+    { side: 12, top: 0.4, right: 0.4 },
+    { side: 12, top: -0.7, right: -0.7 },
+    { side: 12, top: 0, right: 0 },
+    { side: 12, top: 4, right: 4 },
+    { side: 12, top: -6, right: -6 },
+  ],
+  "The dot sits at 45° on a drawn corner, on the glyph's corner when bare"
+);
+if (ICON_BUTTON_DOT !== 8 || ICON_BUTTON_DOT_RING !== 2) {
+  throw new Error("The icon button's dot is 8 with a 2 canvas ring.");
+}
+const iconButtonSource = await readFile(resolve(packageRoot, "src/icon-button.tsx"), "utf8");
+if (!iconButtonSource.includes("theme.color.background.canvas")) {
+  throw new Error("The icon button's dot must be ringed in the canvas colour.");
+}
+
+// The hero mark and the empty block are drawn from tokens alone.
+const { heroMarkLook, emptyLook } = await import("../dist/hero-mark-look.js");
+same(
+  heroMarkLook(),
+  { side: 80, radius: 24, glyph: 32 },
+  "The hero mark is the 80 step, the 3xl corner and the xl glyph"
+);
+same(
+  emptyLook(),
+  { markGap: 20, textGap: 8, actionGap: 24 },
+  "An empty state keeps its title and phrase together, apart from the mark"
+);
+const heroSource = await readFile(resolve(packageRoot, "src/hero-mark.tsx"), "utf8");
+if (!heroSource.includes("accent.tonal") || !heroSource.includes("no-hide-descendants")) {
+  throw new Error("The hero mark takes the accent's tonal tile and stays out of the reading.");
+}
+const emptySource = await readFile(resolve(packageRoot, "src/empty.tsx"), "utf8");
+if (!emptySource.includes('accessibilityRole="header"')) {
+  throw new Error("An empty state's title must be read as a header.");
+}
 
 console.log(
   `Validated ${requiredOutputs.length} React Native adapter outputs, ` +

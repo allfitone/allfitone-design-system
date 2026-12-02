@@ -38,6 +38,11 @@
       "react-native": "./dist/badge.js",
       "import": "./dist/badge.js"
     },
+    "./before-after": {
+      "types": "./dist/before-after.d.ts",
+      "react-native": "./dist/before-after.js",
+      "import": "./dist/before-after.js"
+    },
     "./brand": {
       "types": "./dist/brand.d.ts",
       "react-native": "./dist/brand.js",
@@ -88,6 +93,11 @@
       "react-native": "./dist/disclosure-button.js",
       "import": "./dist/disclosure-button.js"
     },
+    "./empty": {
+      "types": "./dist/empty.d.ts",
+      "react-native": "./dist/empty.js",
+      "import": "./dist/empty.js"
+    },
     "./fonts": {
       "types": "./dist/fonts.d.ts",
       "react-native": "./dist/fonts.js",
@@ -102,6 +112,11 @@
       "types": "./dist/gradient.d.ts",
       "react-native": "./dist/gradient.js",
       "import": "./dist/gradient.js"
+    },
+    "./hero-mark": {
+      "types": "./dist/hero-mark.d.ts",
+      "react-native": "./dist/hero-mark.js",
+      "import": "./dist/hero-mark.js"
     },
     "./icon-button": {
       "types": "./dist/icon-button.d.ts",
@@ -217,6 +232,11 @@
       "types": "./dist/switch.d.ts",
       "react-native": "./dist/switch.js",
       "import": "./dist/switch.js"
+    },
+    "./switch-table": {
+      "types": "./dist/switch-table.d.ts",
+      "react-native": "./dist/switch-table.js",
+      "import": "./dist/switch-table.js"
     },
     "./tab-selection": {
       "types": "./dist/tab-selection.d.ts",

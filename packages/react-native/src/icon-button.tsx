@@ -31,14 +31,19 @@
  * **`xs` is the glyph with no circle around it** — the trash can at the end of an
  * exercise's row. A 36 circle there took the width the row's caption needed and broke
  * it onto two lines; the glyph takes 16 and lends the rest of the target from slop.
+ *
+ * **`dot` says something is waiting behind the button** — the bell on Today when a
+ * notice awaits a decision. It is the accent dot on the button's corner, ringed in the
+ * canvas, and it is drawn only: the label is the caller's, so the caller says what is
+ * waiting in it («Avisos, 4 esperan tu decisión») rather than leaving it to a colour.
  */
 
 import { LinearGradient } from "expo-linear-gradient";
 import { Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
 
 import { resolveAccentGradient } from "./accent-gradient.js";
-import { FoundationIcon, type IconName } from "./icons.js";
-import { iconButtonBox, type IconButtonSize } from "./icon-button-look.js";
+import { FoundationIcon, iconSize, type IconName } from "./icons.js";
+import { iconButtonBox, iconButtonDot, type IconButtonSize } from "./icon-button-look.js";
 import { useTheme, type Theme } from "./theme.js";
 
 export type { IconButtonSize } from "./icon-button-look.js";
@@ -58,6 +63,11 @@ export type IconButtonProps = Omit<PressableProps, "style" | "children"> & {
   readonly size?: IconButtonSize;
   /** `squircle` for a control laid over a card, so it shares the card's corner. */
   readonly shape?: IconButtonShape;
+  /**
+   * The accent dot on the corner, for something waiting behind the button. Drawn only:
+   * say what is waiting in `accessibilityLabel`.
+   */
+  readonly dot?: boolean;
   readonly style?: StyleProp<ViewStyle>;
 };
 
@@ -111,6 +121,7 @@ export function IconButton({
   variant = "outline",
   size: scale = "md",
   shape = "round",
+  dot = false,
   disabled,
   style,
   ...props
@@ -122,6 +133,16 @@ export function IconButton({
   const ink = alone && !inactive ? theme.color.icon.primary : palette.foreground;
   const accent = resolveAccentGradient();
   const { box: size, reach } = iconButtonBox(scale, theme.touchTarget);
+  const corner = shape === "squircle" ? theme.radius.lg : size / 2;
+  const mark = dot
+    ? iconButtonDot({
+        box: size,
+        radius: corner,
+        glyph: iconSize[alone ? "lg" : "sm"],
+        bare: variant === "plain",
+        clipped: palette.gradient,
+      })
+    : undefined;
 
   return (
     <Pressable
@@ -137,7 +158,9 @@ export function IconButton({
         {
           width: size,
           height: size,
-          borderRadius: shape === "squircle" ? theme.radius.lg : size / 2,
+          borderRadius: corner,
+          // Only the gradient needs clipping to the shape; the dot may pass its edge.
+          overflow: palette.gradient ? "hidden" : "visible",
           backgroundColor: palette.gradient ? "transparent" : palette.background,
           borderWidth: palette.border ? StyleSheet.hairlineWidth * 3 : 0,
           borderColor: palette.border ?? undefined,
@@ -165,6 +188,24 @@ export function IconButton({
           decorative
         />
       </View>
+
+      {mark === undefined ? null : (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.dot,
+            {
+              top: mark.top,
+              right: mark.right,
+              width: mark.side,
+              height: mark.side,
+              borderRadius: mark.side / 2,
+              backgroundColor: theme.color.icon.accent,
+              borderColor: theme.color.background.canvas,
+            },
+          ]}
+        />
+      )}
     </Pressable>
   );
 }
@@ -172,7 +213,8 @@ export function IconButton({
 const styles = StyleSheet.create({
   // The gradient is an absolutely positioned child, so it is clipped to the circle
   // rather than painted over its corners.
-  base: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  base: { alignItems: "center", justifyContent: "center" },
+  dot: { position: "absolute", borderWidth: 2 },
   // Opacity rather than a hover token: React Native has no hover, and the press
   // state has to read on both themes without a second palette.
   pressed: { opacity: 0.82 },

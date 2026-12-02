@@ -33,10 +33,24 @@
  * screen asks otherwise; a `badge` trailing says a state with the `Badge` itself.
  *
  * **A row may end in a control.** `choice` is a small `SegmentedControl` — «Sí / No» to
- * what a gym asks — and `button` the quiet danger button — «Quitar». Each is its own
- * target, so a row that only reports may carry one. `date` is the weekday and the day,
- * the way a session reads in a history; `previewMark` sets a glyph on the preview's
- * corner and `nameStyle="poster"` gives the name the figures' face.
+ * what a gym asks — and `button` the quiet danger button — «Quitar» — or, with
+ * `variant: "secondary"`, the neutral pill that opens what the row reports — «Ver»,
+ * «Decidir». Each is its own target, so a row that only reports may carry one; in a row
+ * that opens, the button is also offered as the row's accessibility action, so a screen
+ * reader that reads the row as one element still reaches it. `date` is the weekday and
+ * the day, the way a session reads in a history; `previewMark` sets a glyph on the
+ * preview's corner and `nameStyle="poster"` gives the name the figures' face.
+ *
+ * **A row may be a switch.** `switch` ends the row in the `SwitchTrack`, and the whole
+ * row becomes the switch, as `Switch` is: pressed anywhere, read with the role `switch`,
+ * its `checked` and its `disabled` — «Publicar en Apple Health». A switch that cannot
+ * move quiets the row with it.
+ *
+ * **A notice is a row that was not yet read.** `unread` is the word that says so
+ * («Sin leer»): given, a dot in the accent sits at the end of the name's line and the
+ * word joins the accessible name, so the state never rests on the dot alone. `note` may
+ * be several segments on one line, each in its tone — «Ayer · Vence en 29 días», the
+ * deadline in `warning`.
  *
  * **Smaller and plainer when the screen asks.** `size="sm"` sets the name a step down and
  * the picture at 40, for a list of many — the variants of an exercise, the gyms. `tone=
@@ -50,31 +64,52 @@
  * owns the surface.
  */
 
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type AccessibilityActionEvent,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { Children, createContext, useContext, type ReactNode } from "react";
 
 import { Badge, badgeToneColor, type BadgeTone } from "./badge.js";
 import { Button } from "./button.js";
 import { SegmentedControl, type SegmentItem } from "./segmented-control.js";
+import { SwitchTrack, switchPaint } from "./switch.js";
 import type { BadgeVariant } from "./badge-look.js";
 import { FoundationIcon, type IconName } from "./icons.js";
 import { Text } from "./text.js";
 import { useTheme } from "./theme.js";
 import { withAlpha } from "./tokens.js";
 import {
+  ROW_NOTE_SEPARATOR,
+  ROW_UNREAD_DOT,
   resolveRowTrailing,
+  rowAccessibleName,
+  rowButtonVariant,
   rowDensity,
   rowFrame,
   rowGlyphPaint,
   rowNameRole,
+  rowNoteSegments,
+  rowNoteSpoken,
+  rowOpacity,
+  rowTarget,
   rowTextLines,
   rowTitleShrink,
   rowValuePaint,
   rowValueSize,
+  type RowButtonVariant,
+  type RowNoteSegment,
+  type RowNoteTone,
   type RowSize,
   type RowTone,
   type RowValueSize,
 } from "./row-look.js";
+
+export type { RowButtonVariant, RowNoteSegment, RowNoteTone } from "./row-look.js";
 
 /** Set by `ContentGroup`, so its rows take the group's inset rather than their own card. */
 export const Grouped = createContext(false);
@@ -91,13 +126,28 @@ const PREVIEW = 56;
 const FIELD_RADIUS = 14;
 const GLYPH = 36;
 const ACTION = 30;
+/** The name of the row's accessibility action that runs its trailing button. */
+const ROW_BUTTON_ACTION = "trailingButton";
 
 export interface ContentRowProps {
   readonly name: string;
   readonly caption?: string;
-  readonly note?: string;
-  /** `quiet` for the absence of the fact the note reports. Default `accent`. */
-  readonly noteTone?: "accent" | "quiet";
+  /**
+   * One phrase, or segments on one line drawn apart by «·», each in its own tone. A
+   * row that opens reads only its name and caption; a caller whose note must be heard
+   * («Vence en 29 días») puts it in `accessibilityLabel`.
+   */
+  readonly note?: string | readonly RowNoteSegment[];
+  /**
+   * `quiet` for the absence of the fact the note reports, or a time; `warning` for a
+   * deadline. The tone of every segment that names none. Default `accent`.
+   */
+  readonly noteTone?: RowNoteTone;
+  /**
+   * The word that says the row was not yet read («Sin leer»). Given, a dot in the
+   * accent is drawn beside the name and the word is read after the row's name.
+   */
+  readonly unread?: string;
   readonly preview?: ReactNode;
   /** A glyph on a quiet tile, in place of a `preview`, for rows told apart by kind. */
   readonly icon?: IconName;
@@ -114,7 +164,10 @@ export interface ContentRowProps {
   readonly previewMark?: IconName;
   /** `poster` sets the name in the figures' face, as a history names its sessions. */
   readonly nameStyle?: "default" | "poster";
-  /** Without it the row only reports: it is not a target and ends in no chevron. */
+  /**
+   * Without it the row only reports: it is not a target and ends in no chevron. A row
+   * that ends in a `switch` is the switch, and its press flips it instead.
+   */
   readonly onPress?: () => void;
   /** The row's latest figure, before the trailing: «70,2 kg». */
   readonly value?: string;
@@ -175,6 +228,15 @@ type Trailing =
       readonly label: string;
       readonly onPress: () => void;
       readonly accessibilityLabel?: string;
+      /** `secondary` for the neutral pill that opens («Ver»). Default `quietDanger`. */
+      readonly variant?: RowButtonVariant;
+    }
+  | {
+      /** The row becomes the switch: its name is the switch's, its press flips it. */
+      readonly kind: "switch";
+      readonly value: boolean;
+      readonly onChange: (value: boolean) => void;
+      readonly disabled?: boolean;
     }
   | { readonly kind: "date"; readonly weekday: string; readonly day: string }
   | { readonly kind: "none" };
@@ -184,6 +246,7 @@ export function ContentRow({
   caption,
   note,
   noteTone = "accent",
+  unread,
   preview,
   previewMark,
   nameStyle = "default",
@@ -211,6 +274,19 @@ export function ContentRow({
   const end = resolveRowTrailing(onPress !== undefined, trailing);
   const paint = rowGlyphPaint(iconTone);
   const lines = rowTextLines(end.kind);
+  const target = rowTarget(onPress !== undefined, end.kind);
+  const switchOff = end.kind === "switch" && (end.disabled === true || disabled === true);
+  const strength = { opacity: rowOpacity({ target, disabled: switchOff }) };
+  const segments = rowNoteSegments(note, noteTone);
+  const spokenName = rowAccessibleName({ name, accessibilityLabel, unread });
+  const noteInk = (tone: RowNoteTone) => ({
+    color:
+      tone === "warning"
+        ? theme.color.status.warning
+        : tone === "accent"
+          ? theme.color.text.accent
+          : theme.color.text.muted,
+  });
   const glyphInk =
     paint === "accent"
       ? theme.color.icon.accent
@@ -219,7 +295,7 @@ export function ContentRow({
         : badgeToneColor(theme, iconTone as BadgeTone);
   const glyphGround =
     paint === "tone" ? withAlpha(glyphInk, 0.14) : theme.color.background.surfaceMuted;
-  const density = rowDensity({ size, hasIcon: icon !== undefined });
+  const density = rowDensity({ size, hasIcon: icon !== undefined, hasPreview: preview !== undefined });
   const shape = rowFrame({ tone, grouped });
   const figure = rowValuePaint({ tone: valueTone, face: valueFace });
   const frame = [
@@ -239,7 +315,7 @@ export function ContentRow({
   const body = (
     <>
       {preview === undefined ? null : (
-        <View>
+        <View style={strength}>
           <View
             style={[
               styles.preview,
@@ -276,13 +352,14 @@ export function ContentRow({
             styles.glyph,
             { backgroundColor: glyphGround },
             iconShape === "round" ? { borderRadius: GLYPH / 2 } : null,
+            strength,
           ]}
         >
           <FoundationIcon name={icon} size="sm" color={glyphInk} decorative />
         </View>
       )}
 
-      <View style={[styles.text, grouped ? styles.groupedText : null]}>
+      <View style={[styles.text, grouped ? styles.groupedText : null, strength]}>
         <View style={styles.title}>
           {nameStyle === "poster" ? (
             <Text role="poster" size="md" uppercase numberOfLines={1} style={styles.shrink}>
@@ -306,20 +383,23 @@ export function ContentRow({
               style={{ flexShrink: rowTitleShrink().tag }}
             />
           )}
+          {unread === undefined ? null : (
+            <View style={[styles.unread, { backgroundColor: theme.color.icon.accent }]} />
+          )}
         </View>
         {caption === undefined ? null : (
           <Text role="body" size="xs" color={captionTone} numberOfLines={lines}>
             {caption}
           </Text>
         )}
-        {note === undefined ? null : (
-          <Text
-            role="control"
-            size="xs"
-            color={noteTone === "accent" ? "accent" : "muted"}
-            numberOfLines={1}
-          >
-            {note}
+        {segments.length === 0 ? null : (
+          <Text role="control" size="xs" color="muted" numberOfLines={1}>
+            {segments.map((part, index) => (
+              <Text key={index} role="control" size="xs" style={noteInk(part.tone)}>
+                {index > 0 ? ROW_NOTE_SEPARATOR : ""}
+                {part.text}
+              </Text>
+            ))}
           </Text>
         )}
       </View>
@@ -330,6 +410,7 @@ export function ContentRow({
           size={rowValueSize(valueSize)}
           color={figure.ink}
           numberOfLines={1}
+          style={strength}
         >
           {value}
         </Text>
@@ -355,19 +436,26 @@ export function ContentRow({
       ) : end.kind === "button" ? (
         <Button
           label={end.label}
-          variant="quietDanger"
+          variant={rowButtonVariant(end.variant)}
           size="sm"
           onPress={end.onPress}
           {...(end.accessibilityLabel === undefined
             ? {}
             : { accessibilityLabel: end.accessibilityLabel })}
         />
+      ) : end.kind === "switch" ? (
+        <SwitchTrack
+          paint={switchPaint({ value: end.value, disabled: switchOff })}
+          value={end.value}
+        />
       ) : end.kind === "date" ? (
         <View style={styles.date}>
-          <Text role="eyebrow" size="2xs" color="muted" uppercase>
+          {/* Text reads in the body face and the figure in the straight data face:
+              the italic poster is for brand headlines, never for a measured value. */}
+          <Text role="body" size="xs" color="secondary">
             {end.weekday}
           </Text>
-          <Text role="poster" size="xl">
+          <Text role="data" size="2xl">
             {end.day}
           </Text>
         </View>
@@ -396,11 +484,30 @@ export function ContentRow({
     </>
   );
 
+  if (end.kind === "switch") {
+    const { value: on, onChange } = end;
+    return (
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityLabel={spokenName}
+        {...(caption === undefined ? {} : { accessibilityHint: caption })}
+        accessibilityState={{ checked: on, disabled: switchOff }}
+        disabled={switchOff}
+        onPress={() => onChange(!on)}
+        testID={testID}
+        style={({ pressed }) => [...frame, { opacity: pressed && !switchOff ? 0.8 : 1 }, style]}
+      >
+        {body}
+      </Pressable>
+    );
+  }
+
   if (onPress === undefined) {
     const spoken = [
       name,
+      unread,
       caption,
-      note,
+      rowNoteSpoken(segments),
       value,
       end.kind === "badge" ? end.label : undefined,
       end.kind === "date" ? `${end.weekday} ${end.day}` : undefined,
@@ -408,7 +515,9 @@ export function ContentRow({
     return (
       <View
         accessible
-        accessibilityLabel={accessibilityLabel ?? spoken.filter(Boolean).join(". ")}
+        accessibilityLabel={
+          accessibilityLabel === undefined ? spoken.filter(Boolean).join(". ") : spokenName
+        }
         testID={testID}
         style={[...frame, style]}
       >
@@ -417,11 +526,24 @@ export function ContentRow({
     );
   }
 
+  // The row is read as one element, which hides the button inside it from VoiceOver;
+  // offered as the row's action, the button stays reachable without leaving the row.
+  const inner = end.kind === "button" ? end : undefined;
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? name}
+      accessibilityLabel={spokenName}
       accessibilityHint={caption}
+      {...(inner === undefined
+        ? {}
+        : {
+            accessibilityActions: [
+              { name: ROW_BUTTON_ACTION, label: inner.accessibilityLabel ?? inner.label },
+            ],
+            onAccessibilityAction: (event: AccessibilityActionEvent) => {
+              if (event.nativeEvent.actionName === ROW_BUTTON_ACTION) inner.onPress();
+            },
+          })}
       accessibilityState={{ disabled: disabled === true }}
       disabled={disabled}
       onPress={onPress}
@@ -494,6 +616,13 @@ const styles = StyleSheet.create({
   title: { flexDirection: "row", alignItems: "center", gap: 8 },
   shrink: { flexShrink: 1 },
   badge: { alignSelf: "center" },
+  unread: {
+    width: ROW_UNREAD_DOT,
+    height: ROW_UNREAD_DOT,
+    borderRadius: ROW_UNREAD_DOT / 2,
+    marginLeft: "auto",
+    flexShrink: 0,
+  },
   date: { alignItems: "center", minWidth: 40 },
   mark: {
     position: "absolute",
