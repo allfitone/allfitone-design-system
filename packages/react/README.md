@@ -22,6 +22,7 @@ import { AnimatedBrandLockup } from "@allfitone/react/components/animated-brand-
 - `@allfitone/react/brand`: accessible master-brand logo plus Space, Studio, and Backoffice SVG wordmark and shared-logo lockup components.
 - `@allfitone/react/icons`: semantic Lucide icon component and icon metadata.
 - `@allfitone/react/tokens`: typed platform-neutral token values.
+- `@allfitone/react/third-party`: other companies' marks, never Allfit icons. `GoogleGlyph` is Google's official full-colour "G" for a "Continue with Google" button; it is decorative by default, so the button's text names the action. Google's branding guidelines govern it: never recoloured, never redrawn, never shown alone without a bordered button and text.
 - `@allfitone/react/tokens.css`: generated Web token variables and theme selectors.
 - `@allfitone/react/app.css`: application canvas, browser reset, and product-font bridge. A button's family and size are reset inside a layer, so a component's own size wins; fields keep the page's 16 px.
 - `@allfitone/react/styles.css`: compiled Tailwind 4 component utilities and the ALLFIT ONE shadcn bridge.

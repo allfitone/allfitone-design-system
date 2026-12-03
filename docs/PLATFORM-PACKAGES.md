@@ -71,6 +71,7 @@ Rules:
 | Application baseline | `/app.css` | Not applicable |
 | Web component styles | `/styles.css` | Not applicable |
 | Web components | `/components/{name}` | Not applicable |
+| Third-party marks | `/third-party` (Google) | `/third-party` (Instagram) |
 | Native touch-target helper | Not applicable | `/tokens` |
 | Native letter-spacing helper | Not applicable | `/tokens` |
 
