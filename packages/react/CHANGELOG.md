@@ -1,5 +1,11 @@
 # @allfitone/react
 
+## 0.19.0
+
+### Minor Changes
+
+- d726127: Add the `@allfitone/react/third-party` entry point with `GoogleGlyph`, Google's official full-colour "G" for a "Continue with Google" button. Its geometry and colours come unchanged from Google's sign-in asset bundle, it is decorative by default inside a named button, and every instance gets its own mask, clip and filter ids.
+
 ## 0.18.2
 
 ### Patch Changes
