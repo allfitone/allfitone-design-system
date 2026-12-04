@@ -34,6 +34,8 @@ Food icons (`egg`, `dairy`, `grain`, `fruit`, `coffee`… 32 in all) name a food
 
 `library` (books on a shelf) names the place a product keeps what is used again, such as templates, programs and movements. `training` names the activity and `operation` one plan under way, so a section of reusable material uses `library` rather than borrow either.
 
+`reveal` (Lucide `Eye`) and `conceal` (`EyeOff`) are the two states of the control that shows or hides what a field holds, such as a password. The control draws the one that says what pressing it will do, and its accessible name says the same. `mail` names an email address or a message sent to one, such as the screen that asks for a code sent by email; `notification` stays the product telling the person something.
+
 ## Distribution rule
 
 Consumer repositories must install released package versions. They must not depend on sibling checkout paths such as `../allfitone-design-system`, because that breaks isolated CI and deployment environments.
