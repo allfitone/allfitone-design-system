@@ -17,7 +17,9 @@
  * next to an email field as one family. A filled box takes the accent boundary,
  * the box that receives the next digit takes the focus boundary while the field
  * has keyboard focus, and every box takes the danger boundary when the field is
- * invalid.
+ * invalid. That box is the focus indicator: the invisible input drops the generic
+ * slot ring, which would otherwise frame the whole row. Both rules live in the
+ * stylesheet, because the boxes are not the input's siblings.
  *
  * `label` is the accessible name and is never drawn: the sentence above the
  * boxes already says a code was sent.
@@ -128,7 +130,6 @@ function CodeField({
                   "flex min-h-11 min-w-0 flex-1 aspect-[0.78] items-center justify-center rounded-lg border border-input bg-accent text-foreground transition-[border-color,background-color] duration-150",
                   "font-(family-name:--afo-typography-control-font-family) font-(--afo-typography-control-font-weight) leading-none text-[length:var(--afo-font-size-2xl)] tabular-nums",
                   filled && "border-[color:var(--afo-color-border-accent)]",
-                  "peer-focus-visible:data-active:border-ring peer-focus-visible:data-active:bg-card",
                   invalid && "border-destructive bg-(--afo-danger-soft)"
                 )}
               >

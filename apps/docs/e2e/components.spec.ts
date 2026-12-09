@@ -1254,6 +1254,29 @@ test("honors reduced motion and forced color focus", async ({ page }) => {
   expect(await pressedToggle.evaluate((element) => getComputedStyle(element).forcedColorAdjust)).toBe("none");
 });
 
+test("shows code field focus on the active box, never as a ring around the row", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openCategory(page, "forms", "Forms");
+  const field = page.locator("#code-field").locator('[data-slot="code-field"]').first();
+  const input = field.getByRole("textbox", { name: "Verification code", exact: true });
+  const boxes = field.locator('[data-slot="code-field-box"]');
+
+  await input.focus();
+  await expect(input).toBeFocused();
+  // The input is invisible and covers the row: a ring on it frames all six boxes.
+  await expect(input).toHaveCSS("box-shadow", "none");
+
+  // "4829" fills four boxes, so the fifth receives the next digit and the sixth is idle.
+  await expect(boxes.nth(4)).toHaveAttribute("data-active", "true");
+  const border = (index: number) =>
+    boxes.nth(index).evaluate((element) => getComputedStyle(element).borderColor);
+  expect(await border(4)).not.toBe(await border(5));
+
+  await page.emulateMedia({ forcedColors: "active", reducedMotion: "reduce" });
+  await input.focus();
+  expect(await input.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe("none");
+});
+
 test("matches the approved component index and category composition", async ({ page }) => {
   test.skip(process.platform !== "win32", "Visual baselines are canonical on Windows.");
   await page.emulateMedia({ reducedMotion: "reduce" });

@@ -362,6 +362,19 @@
     box-shadow: none;
   }
 
+  /* The code input is invisible and covers the whole row, so the generic ring
+     framed all six boxes. The active box's boundary is the focus indicator. */
+  [data-slot="code-field-input"]:focus-visible {
+    box-shadow: none;
+  }
+
+  /* The boxes are not the input's siblings, so a `peer-` variant never reached
+     them. An invalid field keeps its danger boundary. */
+  [data-slot="code-field"]:not([data-invalid]) [data-slot="code-field-input"]:focus-visible + [data-slot="code-field-boxes"] [data-slot="code-field-box"][data-active] {
+    border-color: var(--ring);
+    background: var(--card);
+  }
+
   [data-slot="calendar"] {
     scrollbar-color: var(--afo-color-border-strong) transparent;
     scrollbar-width: thin;

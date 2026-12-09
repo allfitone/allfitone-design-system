@@ -3,6 +3,9 @@
  * stylesheet, so these assert the contract where it lives: one named input,
  * digits only, autofill hints, hidden boxes and the error relationship.
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { useState } from "react";
@@ -11,6 +14,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CodeField } from "../src/components/code-field.js";
 
 afterEach(cleanup);
+
+// vitest runs from the package root, and under jsdom the module URL is not a file URL.
+const stylesheet = readFileSync(resolve("src/styles/globals.css"), "utf8");
 
 function Controlled(props: { initial?: string; length?: number; error?: string }) {
   const [value, setValue] = useState(props.initial ?? "");
@@ -100,6 +106,16 @@ describe("CodeField", () => {
 
     expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
     expect(container.querySelector('[data-slot="code-field-error"]')).toBeNull();
+  });
+
+  it("shows focus on the active box, never as a ring around the invisible input", () => {
+    // The generic slot ring is a box-shadow in `base`, which outranks utilities,
+    // so only a rule in `components` can take it off the invisible input.
+    expect(stylesheet).toMatch(/\[data-slot="code-field-input"\]:focus-visible \{\s+box-shadow: none;/);
+    // The boxes are not siblings of the input, so the focus boundary is a stylesheet rule.
+    expect(stylesheet).toMatch(
+      /:focus-visible \+ \[data-slot="code-field-boxes"\] \[data-slot="code-field-box"\]\[data-active\] \{\s+border-color: var\(--ring\);/,
+    );
   });
 
   it("has no accessibility violations, empty, filled or invalid", async () => {
