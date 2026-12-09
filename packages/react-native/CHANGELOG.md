@@ -1,5 +1,13 @@
 # @allfitone/react-native
 
+## 0.15.1
+
+### Patch Changes
+
+- b4ab818: Adds three semantic icons: `reveal` (Lucide `Eye`) and `conceal` (`EyeOff`) for the control that shows or hides what a field holds, such as a password, and `mail` (`Mail`) for an email address or a message sent to one. Web exports `RevealIcon`, `ConcealIcon` and `MailIcon`; the React Native adapter maps the same sources.
+- Updated dependencies [b4ab818]
+  - @allfitone/icons@0.7.0
+
 ## 0.15.0
 
 ### Minor Changes
