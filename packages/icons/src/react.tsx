@@ -124,6 +124,9 @@ import {
   Torus,
   Wheat,
   Wine,
+  Eye,
+  EyeOff,
+  Mail,
 } from "lucide-react";
 
 import {
@@ -254,6 +257,9 @@ const sourceComponents = {
   Torus,
   Wheat,
   Wine,
+  Eye,
+  EyeOff,
+  Mail,
 } satisfies Record<IconSource, LucideIcon>;
 
 type IconSizeProps =
@@ -464,3 +470,6 @@ export const SnackIcon = /* @__PURE__ */ createSemanticIcon("SnackIcon", Popcorn
 export const OilIcon = /* @__PURE__ */ createSemanticIcon("OilIcon", Droplet);
 export const WineIcon = /* @__PURE__ */ createSemanticIcon("WineIcon", Wine);
 export const CheeseIcon = /* @__PURE__ */ createSemanticIcon("CheeseIcon", Torus);
+export const RevealIcon = /* @__PURE__ */ createSemanticIcon("RevealIcon", Eye);
+export const ConcealIcon = /* @__PURE__ */ createSemanticIcon("ConcealIcon", EyeOff);
+export const MailIcon = /* @__PURE__ */ createSemanticIcon("MailIcon", Mail);

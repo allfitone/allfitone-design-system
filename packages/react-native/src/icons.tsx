@@ -118,6 +118,9 @@ import {
   Torus,
   Wheat,
   Wine,
+  Eye,
+  EyeOff,
+  Mail,
 } from "lucide-react-native";
 
 import {
@@ -248,6 +251,9 @@ const sourceComponents = {
   Torus,
   Wheat,
   Wine,
+  Eye,
+  EyeOff,
+  Mail,
 } satisfies Record<IconSource, ComponentType<LucideProps>>;
 
 type IconSizeProps =

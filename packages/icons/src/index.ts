@@ -172,6 +172,13 @@ export const iconCatalog = {
   oil: { source: "Droplet", category: "object" },
   wine: { source: "Wine", category: "object" },
   cheese: { source: "Torus", category: "object" },
+  // Showing and hiding what a field holds, such as a password. Two names, not one
+  // toggled glyph: the control says what pressing it will do.
+  reveal: { source: "Eye", category: "action" },
+  conceal: { source: "EyeOff", category: "action" },
+  // An email address or a message sent to one. `notification` is the product telling
+  // you something; this is the inbox outside it.
+  mail: { source: "Mail", category: "object" },
 } as const;
 
 export type IconName = keyof typeof iconCatalog;

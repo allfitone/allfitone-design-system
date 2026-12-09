@@ -88,6 +88,20 @@ test("image, download and share are catalogued and resolve to components", () =>
   }
 });
 
+// A password field shows or hides what it holds, and a code screen names the inbox.
+test("reveal, conceal and mail are catalogued and resolve to components", () => {
+  for (const [name, source, lucide, category] of [
+    ["reveal", "Eye", "eye", "action"],
+    ["conceal", "EyeOff", "eye-off", "action"],
+    ["mail", "Mail", "mail", "object"],
+  ]) {
+    assert.equal(iconCatalog[name]?.source, source);
+    assert.equal(iconCatalog[name]?.category, category);
+    const markup = renderToStaticMarkup(React.createElement(FoundationIcon, { name }));
+    assert.match(markup, new RegExp(`class="[^"]*lucide-${lucide}(?:\\s|")`));
+  }
+});
+
 test("standard ARIA naming mechanisms remain accessible", () => {
   const labelled = render({ "aria-label": "Synced" });
   assert.match(labelled, /aria-label="Synced"/);

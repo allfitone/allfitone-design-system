@@ -16,6 +16,7 @@ import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader,
 import { AreaChart, BarChart } from "@allfitone/react/components/chart";
 import { Checkbox } from "@allfitone/react/components/checkbox";
 import { ChoiceCard, ChoiceCardAction, ChoiceCardDescription, ChoiceCardEyebrow, ChoiceCardTitle } from "@allfitone/react/components/choice-card";
+import { CodeField } from "@allfitone/react/components/code-field";
 import { Combobox, ComboboxActions, ComboboxChip, ComboboxChipRemove, ComboboxChips, ComboboxChipsInput, ComboboxClear, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxInputGroup, ComboboxItem, ComboboxLabel, ComboboxList, ComboboxStatus, ComboboxTrigger, ComboboxValue } from "@allfitone/react/components/combobox";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from "@allfitone/react/components/command";
 import { DataTable, DataTableColumnHeader, DataTableFilterInput, DataTablePagination, DataTableSelectionBar, DataTableToolbar, DataTableViewOptions, useDataTable, type ColumnDef } from "@allfitone/react/components/data-table";
@@ -1091,6 +1092,18 @@ function ChartSpecimen() {
   );
 }
 
+function CodeFieldSpecimen() {
+  const [code, setCode] = useState("4829");
+  const [wrong, setWrong] = useState("731905");
+  return (
+    <div className="demo-stack">
+      <CodeField label="Verification code" value={code} onValueChange={setCode} />
+      <CodeField label="Verification code with an error" value={wrong} onValueChange={setWrong} error="That code is not right. Check the latest email." />
+      <CodeField label="Disabled verification code" value="" onValueChange={() => undefined} disabled />
+    </div>
+  );
+}
+
 function TextSpecimen() {
   return (
     <div className="text-specimen">
@@ -1671,6 +1684,10 @@ export function ComponentCatalog({
 
           <ComponentSection id="textarea" measure="form">
             <Textarea aria-label="Coach notes" placeholder="Add a note for the next session…" />
+          </ComponentSection>
+
+          <ComponentSection id="code-field" measure="form">
+            <CodeFieldSpecimen />
           </ComponentSection>
 
           <ComponentSection id="field" measure="form">
