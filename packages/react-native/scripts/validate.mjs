@@ -288,12 +288,24 @@ for (const component of ["button.tsx", "icon-button.tsx"]) {
   }
 }
 
-// The destructive action is the other side of that rule. It is a flat `status.danger`
-// fill, because a delete is a plain control and not the one signal surface per screen.
 const buttonSource = await readFile(
   resolve(packageRoot, "src/button.tsx"),
   "utf8"
 );
+
+// The label's container must stay a real view. Its opacity toggles with `loading`,
+// and a view that is flattened at opacity 1 and unflattened at 0 moves the label
+// between parents; when that coincides with the screen being replaced, Android's
+// Fabric throws «The specified child already has a parent» and the app closes.
+// Space hit it on every button that navigates after loading (TECH-369).
+if (!/<View\s+collapsable=\{false\}\s+style=\{\[\s*styles\.content\b/.test(buttonSource)) {
+  throw new Error(
+    "Button's label container must declare collapsable={false}; toggling its opacity otherwise crashes Android."
+  );
+}
+
+// The destructive action is the other side of the accent rule. It is a flat `status.danger`
+// fill, because a delete is a plain control and not the one signal surface per screen.
 const dangerPalette = buttonSource.match(
   /case "danger":\s*return \{([\s\S]*?)\};/
 )?.[1];

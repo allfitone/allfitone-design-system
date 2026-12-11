@@ -205,7 +205,10 @@ export function Button({
         </View>
       ) : null}
 
+      {/* Never flattened: the opacity toggle would move the label between parents, and
+          Android's Fabric throws when that coincides with the screen being replaced. */}
       <View
+        collapsable={false}
         style={[
           styles.content,
           {
