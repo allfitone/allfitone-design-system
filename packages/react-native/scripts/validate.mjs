@@ -624,6 +624,23 @@ if (!/useEffect\([\s\S]*?\[message, autoDismissMs/.test(alertSource)) {
       "from zero instead of inheriting what was left of the last one."
   );
 }
+// An untitled alert is a sentence. `label` tracks at 0.16em for uppercase micro-labels,
+// which spread «No pudimos leer tus avisos…» letter by letter (TECH-370).
+if (!/<Text role="label" size="xs" tracking=\{0\}[^>]*>\s*\{message\}/.test(alertSource)) {
+  throw new Error(
+    "InlineAlert's untitled message must reset the label role's tracking: it is a sentence, not a micro-label."
+  );
+}
+
+// CodeField hides its input's digits with a transparent colour. "transparent" processes
+// to the integer 0, which Android's Fabric reads as no colour and paints black (TECH-370).
+const codeFieldSource = await readFile(resolve(packageRoot, "src", "code-field.tsx"), "utf8");
+if (/color:\s*"transparent"/.test(codeFieldSource)) {
+  throw new Error(
+    'CodeField must not hide its digits with color "transparent"; Android paints them black. ' +
+      "Use a transparent colour that is not 0, such as rgba(255, 255, 255, 0)."
+  );
+}
 
 // A toast confirms; it does not interrupt. `alert` would cut off whatever the screen
 // reader was saying, and a timer tied to anything but the message would cut a new one short.

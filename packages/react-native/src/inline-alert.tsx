@@ -120,7 +120,8 @@ export function InlineAlert({
         />
       )}
       {title === undefined ? (
-        <Text role="label" size="xs" style={{ flex: 1, color: accent }}>
+        // A sentence, not an uppercase micro-label: the role's 0.16em spaced it apart.
+        <Text role="label" size="xs" tracking={0} style={{ flex: 1, color: accent }}>
           {message}
         </Text>
       ) : (
