@@ -1,5 +1,12 @@
 # @allfitone/react-native
 
+## 0.15.2
+
+### Patch Changes
+
+- 032ceb7: Two Android rendering fixes. `CodeField` no longer shows the typed code in small black type over its first box: the hidden input used `color: "transparent"`, which processes to the integer 0 and Android's Fabric reads as no colour, so it painted the digits in the default black; it now uses a transparent white. An untitled `InlineAlert` no longer spreads its sentence letter by letter: it kept the `label` role's 0.16em tracking, meant for uppercase micro-labels, and now resets it to 0. Titled alerts are unchanged.
+- 3ff6fa9: `Button` no longer crashes Android when its `loading` state changes while the screen is being replaced. The label's container is never flattened now (`collapsable={false}`), so toggling its opacity cannot move the label between parents — the move Fabric rejected with «The specified child already has a parent», closing the app on every button that navigated after loading. The button looks and behaves the same on both platforms.
+
 ## 0.15.1
 
 ### Patch Changes
