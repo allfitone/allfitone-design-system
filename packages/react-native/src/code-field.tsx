@@ -172,7 +172,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
   },
   input: {
-    color: "transparent",
+    // Transparent white, not "transparent": that processes to the integer 0, which
+    // Android's Fabric reads as no colour at all and paints the digits in black.
+    color: "rgba(255, 255, 255, 0)",
     // Android draws its own underline on an unstyled TextInput.
     padding: 0,
   },
