@@ -304,6 +304,19 @@ if (!/<View\s+collapsable=\{false\}\s+style=\{\[\s*styles\.content\b/.test(butto
   );
 }
 
+// Android blurs nothing without an experimental method, so glass there is a plain view
+// and the chrome material is solid; a translucent fill let the content behind the tab
+// bar show through, unblurred (TECH-370).
+const glassSource = await readFile(resolve(packageRoot, "src/glass.tsx"), "utf8");
+if (
+  !/Platform\.OS === "android"/.test(glassSource) ||
+  !/name === "glass" \? opaque\(surface\.fill\)/.test(glassSource)
+) {
+  throw new Error(
+    "GlassPanel must draw a plain view on Android with the glass material solid; BlurView does not blur there."
+  );
+}
+
 // The destructive action is the other side of the accent rule. It is a flat `status.danger`
 // fill, because a delete is a plain control and not the one signal surface per screen.
 const dangerPalette = buttonSource.match(
