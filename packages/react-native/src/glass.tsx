@@ -23,10 +23,16 @@
  *
  * Blur is not free. Several blurred layers on one screen visibly cost frames on
  * mid-range Android, so a small budget per screen is the working rule.
+ *
+ * **On Android there is no blur.** `BlurView` blurs nothing there unless it is given
+ * an experimental method and a blur target, so the translucent fill let the content
+ * behind the tab bar show through, unblurred. Android draws a plain view instead,
+ * and `glass` takes its fill solid. `chip` keeps its light fill: it sits on a
+ * photograph, and a solid chip would read as a sticker.
  */
 
 import { BlurView } from "expo-blur";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
 import { useTheme } from "./theme.js";
 import { material } from "./tokens.js";
@@ -58,6 +64,22 @@ export function GlassPanel({
   const surface = material[theme.name][name];
   const borderRadius = theme.semanticRadius[radius];
 
+  if (Platform.OS === "android") {
+    return (
+      <View style={[styles.base, { borderRadius, borderColor: surface.border }, style]}>
+        <View
+          pointerEvents="none"
+          style={[
+            StyleSheet.absoluteFill,
+            { backgroundColor: name === "glass" ? opaque(surface.fill) : surface.fill },
+          ]}
+        />
+        <View pointerEvents="none" style={[styles.edge, { backgroundColor: surface.shine }]} />
+        {children}
+      </View>
+    );
+  }
+
   return (
     <BlurView
       intensity={BLUR_INTENSITY}
@@ -74,6 +96,11 @@ export function GlassPanel({
       {children}
     </BlurView>
   );
+}
+
+/** `#RRGGBBAA` without its alpha: the same colour, solid. */
+function opaque(color: string): string {
+  return /^#[0-9A-Fa-f]{8}$/.test(color) ? color.slice(0, 7) : color;
 }
 
 const styles = StyleSheet.create({

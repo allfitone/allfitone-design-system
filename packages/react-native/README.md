@@ -61,7 +61,7 @@ Expo projects should install the native peers through `npx expo install` so the 
 - `@allfitone/react-native/sheet`: bottom panel for exchanges that are not screens.
 - `@allfitone/react-native/screen`: safe-area container that paints the canvas.
 - `@allfitone/react-native/gradient`: `SignalBlock`, `Scrim` and `Veil`.
-- `@allfitone/react-native/glass`: `GlassPanel`, the translucent chrome material.
+- `@allfitone/react-native/glass`: `GlassPanel`, the translucent chrome material. Android has no blur, so there the `glass` material is drawn solid and `chip` keeps its light fill.
 - `@allfitone/react-native/backdrop`: `AmbientBackdrop`, the soft blooms and dot grid.
 - `@allfitone/react-native/brand-entrance`: the mark filling with liquid, for app launch.
 - `@allfitone/react-native/text-field`: labelled text entry with a state-carrying border.
