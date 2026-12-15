@@ -1,5 +1,11 @@
 # @allfitone/react
 
+## 0.20.2
+
+### Patch Changes
+
+- 9aa8164: Buttons show keyboard focus again. Every button shadow lives in the components layer, which outranks the base layer's focus ring, so a focused button looked exactly like a resting one, and ghost and link buttons lost the ring as well. Focused buttons now draw the same chalk-and-ink ring as every other control.
+
 ## 0.20.1
 
 ### Patch Changes
