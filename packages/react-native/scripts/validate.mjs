@@ -159,10 +159,10 @@ if (display.fontSize !== 36) {
     `Display 4xl resolved to ${display.fontSize}px instead of 36px.`
   );
 }
-// 36 x lineHeight.display (0.82) = 29.52, absolute rather than a ratio.
-if (Math.abs(display.lineHeight - 29.52) > 0.001) {
+// 36 x lineHeight.display (1) = 36, absolute rather than a ratio.
+if (Math.abs(display.lineHeight - 36) > 0.001) {
   throw new Error(
-    `Display line height resolved to ${display.lineHeight} instead of 29.52.`
+    `Display line height resolved to ${display.lineHeight} instead of 36.`
   );
 }
 // 36 x letterSpacing.display (-0.055) = -1.98, absolute rather than an em ratio.
