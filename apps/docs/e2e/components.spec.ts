@@ -991,10 +991,27 @@ test("keeps touch targets and focus treatment at the minimum contract", async ({
     expect(box?.height, `${name} height`).toBeGreaterThanOrEqual(44);
   }
 
-  const action = page.getByRole("button", { name: "Start session" });
-  await action.focus();
-  const focusShadow = await action.evaluate((element) => getComputedStyle(element).boxShadow);
-  expect(focusShadow).not.toBe("none");
+  // A button rests on its control shadow, so "a shadow is set" proves nothing:
+  // focus has to draw the shared ring. The bare ghost button carries none at
+  // rest, and lost the ring the same way.
+  const ring = await page.evaluate(() => {
+    const probe = document.createElement("span");
+    probe.style.boxShadow = "0 0 0 2px var(--afo-color-neutral-chalk), 0 0 0 4px var(--afo-color-ink-void)";
+    document.body.append(probe);
+    const value = getComputedStyle(probe).boxShadow;
+    probe.remove();
+    return value;
+  });
+  for (const name of ["Start session", "Dismiss"]) {
+    const button = page.getByRole("button", { name });
+    const shadow = () => button.evaluate((element) => getComputedStyle(element).boxShadow);
+    const resting = await shadow();
+    await button.focus();
+    expect(await button.evaluate((element) => element.matches(":focus-visible"))).toBe(true);
+    // The shadow transitions, so the ring is read once it has arrived.
+    await expect.poll(shadow, { message: `keyboard focus draws no ring on ${name}` }).toBe(ring);
+    expect(ring).not.toBe(resting);
+  }
 
   await openCategory(page, "selection", "Selection");
   for (const [name, locator] of [
