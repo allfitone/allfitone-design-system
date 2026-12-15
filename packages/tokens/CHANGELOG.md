@@ -1,5 +1,11 @@
 # @allfitone/tokens
 
+## 0.4.2
+
+### Patch Changes
+
+- 03bc50a: `lineHeight.display` is 1 instead of 0.82. At 0.82, two-line display titles let the «¿» and the accents of capitals touch the next line (TECH-375). Headings keep 0.9.
+
 ## 0.4.1
 
 ### Patch Changes
