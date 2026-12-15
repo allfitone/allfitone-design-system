@@ -53,11 +53,11 @@ export function resolveTextStyle(
       options.tracking === undefined
         ? resolveNativeLetterSpacing(fontSize, definition.letterSpacing)
         : fontSize * options.tracking,
-    // The display and heading roles lead tighter than their own em box — 0.82
-    // for display — which is what gives stacked headlines their density. On the
-    // web the ascender simply overflows the line box and still paints. React
-    // Native crops the glyph to the line box instead, so the tops of capitals
-    // are cut off.
+    // The heading role leads tighter than its own em box, 0.9, which is what gives
+    // stacked headings their density. Display leads at its em box: at 0.82 the
+    // «¿» and the accents of capitals touched the next line. On the web an
+    // ascender simply overflows the line box and still paints. React Native crops
+    // the glyph to the line box instead, so the tops of capitals are cut off.
     //
     // Padding the deficit gives the first ascender room without loosening the
     // spacing between lines, so the intended rhythm survives.

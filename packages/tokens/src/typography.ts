@@ -36,7 +36,7 @@ export const typography = {
     "9xl": 128,
   },
   lineHeight: {
-    display: 0.82,
+    display: 1,
     displayTight: 0.9,
     tight: 1.1,
     compact: 1.25,
