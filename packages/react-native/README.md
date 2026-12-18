@@ -85,6 +85,7 @@ Expo projects should install the native peers through `npx expo install` so the 
 - `@allfitone/react-native/offer-row`: a way out offered in a row — tile, label and what happens — on the signal ground (`deep`), flat and outlined (`quiet`), as a card on a sheet (`muted`), on the accent's tonal ground for something kept behind a plan (`tonal`), or as an entry of a sheet's menu (`action`, with `danger` for the destructive one).
 - `@allfitone/react-native/stat-tile`: a figure somebody picks to edit, stacked under a visual (`stack`) or with its glyph beside it (`inline`).
 - `@allfitone/react-native/progress-ring`: a share drawn as a ring in a tone, its centre left to the caller.
+- `@allfitone/react-native/skeleton`: a block in the shape of content still loading — `line` for text, `block` for a card or picture, `circle` for an avatar — in the muted surface, breathing slowly and still when motion is reduced.
 - `@allfitone/react-native/third-party`: `InstagramGlyph` and `instagramGradient`, Instagram's own mark for sharing to it. Never recolour it into the Allfit palette; white, black or the gradient only.
 
 ## Notes that are easy to get wrong
@@ -106,6 +107,8 @@ Expo projects should install the native peers through `npx expo install` so the 
 **`CodeField` sets no `returnKeyType` and does not accept one.** The iOS number pad has no return key, so requesting one makes the platform float a loose button over the layout.
 
 **`SegmentedControl size="sm"` is small to the eye, not to the finger.** The track is 28 and fits its labels instead of stretching, for a chart's range or a photo's view inside a card. Each segment's `hitSlop` still reaches the 48 target, so leave room around it rather than packing other controls against its edges.
+
+**A `Skeleton` says nothing to a screen reader.** Every block is hidden from assistive technology, because a dozen blocks each saying «loading» is noise. The screen that waits must say it once — an `accessibilityLabel` on the container, or text that stays readable — or a screen-reader user hears silence.
 
 **One `SignalBlock` per screen.** Ink & Signal allows a single accent surface; a second one is a design error this component cannot catch.
 
