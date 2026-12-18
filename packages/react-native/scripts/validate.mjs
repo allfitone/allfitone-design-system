@@ -34,6 +34,7 @@ const importableOutputs = [
   "monogram-look.js",
   "before-after-look.js",
   "hero-mark-look.js",
+  "skeleton-look.js",
 ];
 const nativeOnlyOutputs = [
   "badge.js",
@@ -56,6 +57,7 @@ const nativeOnlyOutputs = [
   "record-card.js",
   "disclosure-button.js",
   "brand.js",
+  "skeleton.js",
   "icons.js",
   "fonts.js",
   "theme.js",
@@ -1414,6 +1416,37 @@ if (!heroSource.includes("accent.tonal") || !heroSource.includes("no-hide-descen
 const emptySource = await readFile(resolve(packageRoot, "src/empty.tsx"), "utf8");
 if (!emptySource.includes('accessibilityRole="header"')) {
   throw new Error("An empty state's title must be read as a header.");
+}
+
+// A skeleton block: its corners per shape, a circle's own width, and the pulse that
+// stands still when the phone asks for less motion.
+const { skeletonRadius, skeletonWidth, skeletonMotion } = await import("../dist/skeleton-look.js");
+same(
+  [skeletonRadius("line"), skeletonRadius("block"), skeletonRadius("circle")],
+  [4, 16, 9999],
+  "A line is barely rounded, a block is a card, a circle is round"
+);
+same(skeletonWidth("circle", "100%", 40), 40, "A circle is as wide as it is tall");
+same(skeletonWidth("line", "60%", 12), "60%", "A line keeps the width it was given");
+same(
+  [skeletonMotion(false).animates, skeletonMotion(true).animates],
+  [true, false],
+  "A skeleton breathes, and stands still when motion is reduced"
+);
+same(
+  [skeletonMotion(false).rest, skeletonMotion(false).dim, skeletonMotion(false).halfCycleMs],
+  [1, 0.45, 700],
+  "It breathes between full and 45 % over the slowest duration"
+);
+const skeletonSource = await readFile(resolve(packageRoot, "src/skeleton.tsx"), "utf8");
+if (
+  !skeletonSource.includes("surfaceMuted") ||
+  !skeletonSource.includes("no-hide-descendants") ||
+  !skeletonSource.includes("useReducedMotion")
+) {
+  throw new Error(
+    "A skeleton is drawn in the muted surface, stays out of the reading and honours reduced motion."
+  );
 }
 
 console.log(

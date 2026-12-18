@@ -208,6 +208,11 @@
       "react-native": "./dist/sheet.js",
       "import": "./dist/sheet.js"
     },
+    "./skeleton": {
+      "types": "./dist/skeleton.d.ts",
+      "react-native": "./dist/skeleton.js",
+      "import": "./dist/skeleton.js"
+    },
     "./sheet-geometry": {
       "types": "./dist/sheet-geometry.d.ts",
       "react-native": "./dist/sheet-geometry.js",
