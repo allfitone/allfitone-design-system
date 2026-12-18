@@ -1,5 +1,11 @@
 # @allfitone/react-native
 
+## 0.16.0
+
+### Minor Changes
+
+- 31e4935: Add `Skeleton` (`@allfitone/react-native/skeleton`): a block in the shape of content still loading — `line`, `block` or `circle` — in the muted surface, breathing slowly between full and 45 % and standing still when the phone reduces motion. It is hidden from assistive technology; the screen that waits announces it once.
+
 ## 0.15.3
 
 ### Patch Changes
