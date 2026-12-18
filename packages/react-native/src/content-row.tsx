@@ -366,10 +366,13 @@ export function ContentRow({
               {name}
             </Text>
           ) : (
+            // Simple, or Android lays the shrinking name out narrower than it measured it and
+            // drops the last word onto a line with no height: «Atlas Box» read «Atlas».
             <Text
               role={rowNameRole(tone)}
               size={density.name}
               numberOfLines={lines}
+              textBreakStrategy="simple"
               style={styles.shrink}
             >
               {name}

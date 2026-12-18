@@ -1366,6 +1366,11 @@ if (!rowSource.includes("SwitchTrack") || !rowSource.includes('accessibilityRole
 if (!rowSource.includes("accessibilityActions")) {
   throw new Error("A row that opens must offer its trailing button as an accessibility action.");
 }
+// Android measured the shrinking name with one break strategy and laid it out with another,
+// so «Atlas Box» wrapped «Box» onto a line it had no height for and showed «Atlas».
+if (!rowSource.includes('textBreakStrategy="simple"')) {
+  throw new Error("A row's name must break with the simple strategy, or Android drops its last word.");
+}
 
 // The dot on an icon button sits on the corner's arc, ringed in the canvas, and inside
 // the shape when the button clips its gradient.
