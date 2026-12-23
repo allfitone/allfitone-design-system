@@ -78,6 +78,8 @@ export type SheetProps = {
   /** Announced as the sheet's name, and drawn unless `hideTitle`. */
   readonly title: string;
   readonly hideTitle?: boolean;
+  /** Spoken for the backdrop that closes the sheet, in the app's language. «Cerrar» when absent. */
+  readonly closeLabel?: string;
   readonly reduceMotion?: boolean;
   readonly children: React.ReactNode;
   readonly style?: StyleProp<ViewStyle>;
@@ -88,6 +90,7 @@ export function Sheet({
   onDismiss,
   title,
   hideTitle,
+  closeLabel = "Cerrar",
   reduceMotion,
   children,
   style,
@@ -170,7 +173,7 @@ export function Sheet({
       <Animated.View style={[StyleSheet.absoluteFill, { opacity: progress }]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Cerrar"
+          accessibilityLabel={closeLabel}
           onPress={() =>
             backdropIntent(keyboardHeight) === "dismiss-keyboard"
               ? Keyboard.dismiss()

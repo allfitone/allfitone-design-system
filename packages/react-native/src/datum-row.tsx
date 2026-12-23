@@ -13,17 +13,26 @@
  *
  * Unanswered, the row reads «Sin responder» and offers «Responder»: the question is
  * found where its answer will live. It goes inside `ContentGroup`, which rules it.
+ * Those words, and the hints, come from `words` when the app speaks another language.
  */
 
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
 import { useContext } from "react";
 
 import { Badge } from "./badge.js";
 import { Grouped } from "./content-row.js";
-import { datumLines } from "./datum-look.js";
+import { datumLines, type DatumWords } from "./datum-look.js";
 import { FoundationIcon } from "./icons.js";
 import { Text } from "./text.js";
 import { useTheme } from "./theme.js";
+
+export type { DatumWords } from "./datum-look.js";
 
 export type DatumRowProps = {
   /** What the datum is: «Peso», «Dónde entrenas». */
@@ -33,7 +42,14 @@ export type DatumRowProps = {
   /** Where the answer came from: «Declarado por ti». */
   readonly origin?: string;
   /** The other versions of the datum, as a second target beside the origin. */
-  readonly versions?: { readonly label: string; readonly onPress: () => void };
+  readonly versions?: {
+    readonly label: string;
+    readonly onPress: () => void;
+    /** Spoken for the link; by default «Versiones de Peso», in Spanish. */
+    readonly accessibilityLabel?: string;
+  };
+  /** The row's own words, in the app's language. Spanish when absent. */
+  readonly words?: DatumWords;
   /** Edits the datum, or answers it when it has no value. */
   readonly onPress: () => void;
   readonly testID?: string;
@@ -45,13 +61,14 @@ export function DatumRow({
   value,
   origin,
   versions,
+  words,
   onPress,
   testID,
   style,
 }: DatumRowProps) {
   const theme = useTheme();
   const grouped = useContext(Grouped);
-  const lines = datumLines({ value, origin });
+  const lines = datumLines({ value, origin }, words);
 
   return (
     <Pressable
@@ -59,7 +76,7 @@ export function DatumRow({
       accessibilityLabel={[label, lines.value, lines.origin, versions?.label]
         .filter(Boolean)
         .join(". ")}
-      accessibilityHint={lines.answered ? "Cambiar" : "Responder"}
+      accessibilityHint={lines.hint}
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [
@@ -73,7 +90,11 @@ export function DatumRow({
         <Text role="body" size="xs" color="secondary">
           {label}
         </Text>
-        <Text role="control" size="sm" color={lines.answered ? "primary" : "muted"}>
+        <Text
+          role="control"
+          size="sm"
+          color={lines.answered ? "primary" : "muted"}
+        >
           {lines.value}
         </Text>
         <View style={styles.meta}>
@@ -88,7 +109,9 @@ export function DatumRow({
           {versions ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={`${versions.label} de ${label}`}
+              accessibilityLabel={
+                versions.accessibilityLabel ?? `${versions.label} de ${label}`
+              }
               hitSlop={8}
               onPress={versions.onPress}
             >
@@ -99,7 +122,12 @@ export function DatumRow({
           ) : null}
         </View>
       </View>
-      <FoundationIcon name="next" size="xs" color={theme.color.icon.secondary} decorative />
+      <FoundationIcon
+        name="next"
+        size="xs"
+        color={theme.color.icon.secondary}
+        decorative
+      />
     </Pressable>
   );
 }

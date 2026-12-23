@@ -300,7 +300,11 @@ const buttonSource = await readFile(
 // between parents; when that coincides with the screen being replaced, Android's
 // Fabric throws «The specified child already has a parent» and the app closes.
 // Space hit it on every button that navigates after loading (TECH-369).
-if (!/<View\s+collapsable=\{false\}\s+style=\{\[\s*styles\.content\b/.test(buttonSource)) {
+if (
+  !/<View\s+collapsable=\{false\}\s+style=\{\[\s*styles\.content\b/.test(
+    buttonSource
+  )
+) {
   throw new Error(
     "Button's label container must declare collapsable={false}; toggling its opacity otherwise crashes Android."
   );
@@ -309,7 +313,10 @@ if (!/<View\s+collapsable=\{false\}\s+style=\{\[\s*styles\.content\b/.test(butto
 // Android blurs nothing without an experimental method, so glass there is a plain view
 // and the chrome material is solid; a translucent fill let the content behind the tab
 // bar show through, unblurred (TECH-370).
-const glassSource = await readFile(resolve(packageRoot, "src/glass.tsx"), "utf8");
+const glassSource = await readFile(
+  resolve(packageRoot, "src/glass.tsx"),
+  "utf8"
+);
 if (
   !/Platform\.OS === "android"/.test(glassSource) ||
   !/name === "glass" \? opaque\(surface\.fill\)/.test(glassSource)
@@ -361,18 +368,22 @@ if (
 // A controlled strip whose value matches no tab must mark nothing. Falling back to
 // the first would draw a strip that disagrees with the panel below it, and neither
 // side would raise.
-const { activeTabIndex, INDICATOR_HEIGHT, TAB_MIN_HEIGHT, tabLabelStyle } = await import(
-  "../dist/tab-selection.js"
-);
+const { activeTabIndex, INDICATOR_HEIGHT, TAB_MIN_HEIGHT, tabLabelStyle } =
+  await import("../dist/tab-selection.js");
 
 // The label stays an eyebrow unless a screen asks otherwise: strips already shipped must
 // not change under the products that use them. «control» is the opt-in for labels in
 // sentence case, which the eyebrow's wide tracking spreads apart.
-if (tabLabelStyle(undefined).role !== "eyebrow" || tabLabelStyle("eyebrow").role !== "eyebrow") {
+if (
+  tabLabelStyle(undefined).role !== "eyebrow" ||
+  tabLabelStyle("eyebrow").role !== "eyebrow"
+) {
   throw new Error("A tab strip must keep its eyebrow labels by default.");
 }
 if (tabLabelStyle("control").role !== "control") {
-  throw new Error("A tab strip asked for control labels must draw them in the control role.");
+  throw new Error(
+    "A tab strip asked for control labels must draw them in the control role."
+  );
 }
 
 if (activeTabIndex(["how", "variants"], "variants") !== 1) {
@@ -653,7 +664,11 @@ if (!/useEffect\([\s\S]*?\[message, autoDismissMs/.test(alertSource)) {
 }
 // An untitled alert is a sentence. `label` tracks at 0.16em for uppercase micro-labels,
 // which spread «No pudimos leer tus avisos…» letter by letter (TECH-370).
-if (!/<Text role="label" size="xs" tracking=\{0\}[^>]*>\s*\{message\}/.test(alertSource)) {
+if (
+  !/<Text role="label" size="xs" tracking=\{0\}[^>]*>\s*\{message\}/.test(
+    alertSource
+  )
+) {
   throw new Error(
     "InlineAlert's untitled message must reset the label role's tracking: it is a sentence, not a micro-label."
   );
@@ -661,7 +676,10 @@ if (!/<Text role="label" size="xs" tracking=\{0\}[^>]*>\s*\{message\}/.test(aler
 
 // CodeField hides its input's digits with a transparent colour. "transparent" processes
 // to the integer 0, which Android's Fabric reads as no colour and paints black (TECH-370).
-const codeFieldSource = await readFile(resolve(packageRoot, "src", "code-field.tsx"), "utf8");
+const codeFieldSource = await readFile(
+  resolve(packageRoot, "src", "code-field.tsx"),
+  "utf8"
+);
 if (/color:\s*"transparent"/.test(codeFieldSource)) {
   throw new Error(
     'CodeField must not hide its digits with color "transparent"; Android paints them black. ' +
@@ -777,17 +795,26 @@ const { segmentedGeometry } = await import("../dist/segmented-geometry.js");
 const regular = segmentedGeometry("md");
 const small = segmentedGeometry("sm");
 if (regular.height !== 48 || regular.inset !== 4) {
-  throw new Error("The regular segmented control keeps its 48 track with a 4 inset.");
+  throw new Error(
+    "The regular segmented control keeps its 48 track with a 4 inset."
+  );
 }
 if (small.height >= regular.height || small.labelSize === regular.labelSize) {
-  throw new Error("The small segmented control must be smaller, and say so in its label too.");
+  throw new Error(
+    "The small segmented control must be smaller, and say so in its label too."
+  );
 }
-for (const [name, geometry] of [["md", regular], ["sm", small]]) {
+for (const [name, geometry] of [
+  ["md", regular],
+  ["sm", small],
+]) {
   const segment = geometry.height - 2 * geometry.inset;
   if (segment + 2 * geometry.hitSlop < getNativeTouchTarget("android")) {
     throw new Error(
       `A ${name} segment is ${segment} tall; with its slop it must still reach ` +
-        `${getNativeTouchTarget("android")}, the larger of the two platform targets.`
+        `${getNativeTouchTarget(
+          "android"
+        )}, the larger of the two platform targets.`
     );
   }
 }
@@ -800,8 +827,15 @@ const same = (actual, expected, message) => {
     throw new Error(`${message}: ${JSON.stringify(actual)}`);
   }
 };
-const look = (fill, edge, ink, role, size, uppercase, dot) =>
-  ({ fill, edge, ink, role, size, uppercase, dot });
+const look = (fill, edge, ink, role, size, uppercase, dot) => ({
+  fill,
+  edge,
+  ink,
+  role,
+  size,
+  uppercase,
+  dot,
+});
 same(
   badgeLook({ tone: "success" }),
   look("tone", "fill", "onStatus", "eyebrow", "2xs", true, false),
@@ -833,7 +867,9 @@ same(
   "A neutral tonal badge sits on the muted surface"
 );
 if (badgeLook({ tone: "success", uppercase: false }).role !== "control") {
-  throw new Error("Any badge asked for no caps must drop the eyebrow's wide tracking.");
+  throw new Error(
+    "Any badge asked for no caps must drop the eyebrow's wide tracking."
+  );
 }
 
 // A note is one phrase with a mark: small under a form, a step up beside content.
@@ -841,22 +877,50 @@ if (badgeLook({ tone: "success", uppercase: false }).role !== "control") {
 const { noteLook } = await import("../dist/note-look.js");
 same(
   noteLook({}),
-  { textSize: "xs", iconSize: 12, boxed: false, tile: false, accent: false, outlined: false },
+  {
+    textSize: "xs",
+    iconSize: 12,
+    boxed: false,
+    tile: false,
+    accent: false,
+    outlined: false,
+  },
   "A note is small and grey by default"
 );
 same(
   noteLook({ size: "md", tile: true }),
-  { textSize: "sm", iconSize: 16, boxed: false, tile: true, accent: true, outlined: false },
+  {
+    textSize: "sm",
+    iconSize: 16,
+    boxed: false,
+    tile: true,
+    accent: true,
+    outlined: false,
+  },
   "A medium note in the tonal tile inks its mark in the accent"
 );
 same(
   noteLook({ size: "md", accent: true }),
-  { textSize: "sm", iconSize: 16, boxed: false, tile: false, accent: true, outlined: false },
+  {
+    textSize: "sm",
+    iconSize: 16,
+    boxed: false,
+    tile: false,
+    accent: true,
+    outlined: false,
+  },
   "An accented note without a tile only inks its mark"
 );
 same(
   noteLook({ size: "sm", tile: true, boxed: true }),
-  { textSize: "xs", iconSize: 12, boxed: true, tile: false, accent: false, outlined: false },
+  {
+    textSize: "xs",
+    iconSize: 12,
+    boxed: true,
+    tile: false,
+    accent: false,
+    outlined: false,
+  },
   "A small note has no tile"
 );
 
@@ -864,7 +928,14 @@ same(
 // reads beside the phrase, and the outline replaces the muted ground.
 same(
   noteLook({ outlined: true, accent: true }),
-  { textSize: "xs", iconSize: 16, boxed: false, tile: false, accent: true, outlined: true },
+  {
+    textSize: "xs",
+    iconSize: 16,
+    boxed: false,
+    tile: false,
+    accent: true,
+    outlined: true,
+  },
   "An outlined small note keeps its small phrase and draws a 16 mark"
 );
 same(
@@ -877,26 +948,59 @@ same(
 const { offerLook } = await import("../dist/offer-look.js");
 same(
   offerLook({ tone: "deep" }),
-  { ground: "signal", edge: false, radius: 22, padding: [14, 0], height: 74, gap: 12,
-    tile: { size: 42, radius: 14, fill: "solid", edge: false }, iconSize: "sm",
-    captionSize: "sm", captionLines: 0, chevron: true },
+  {
+    ground: "signal",
+    edge: false,
+    radius: 22,
+    padding: [14, 0],
+    height: 74,
+    gap: 12,
+    tile: { size: 42, radius: 14, fill: "solid", edge: false },
+    iconSize: "sm",
+    captionSize: "sm",
+    captionLines: 0,
+    chevron: true,
+  },
   "The deep offer keeps the signal ground, the solid tile and the chevron"
 );
 same(
   offerLook({ tone: "quiet" }),
-  { ground: "surface", edge: true, radius: 20, padding: [14, 12], height: 0, gap: 12,
-    tile: { size: 36, radius: 12, fill: "tonal", edge: false }, iconSize: "sm",
-    captionSize: "sm", captionLines: 0, chevron: false },
+  {
+    ground: "surface",
+    edge: true,
+    radius: 20,
+    padding: [14, 12],
+    height: 0,
+    gap: 12,
+    tile: { size: 36, radius: 12, fill: "tonal", edge: false },
+    iconSize: "sm",
+    captionSize: "sm",
+    captionLines: 0,
+    chevron: false,
+  },
   "The quiet offer is flat, outlined, with the tonal tile and no arrow"
 );
 same(
   offerLook({ tone: "muted" }),
-  { ground: "muted", edge: true, radius: 22, padding: [14, 14], height: 0, gap: 14,
-    tile: { size: 46, radius: 16, fill: "tint", edge: true }, iconSize: "md",
-    captionSize: "xs", captionLines: 1, chevron: true },
+  {
+    ground: "muted",
+    edge: true,
+    radius: 22,
+    padding: [14, 14],
+    height: 0,
+    gap: 14,
+    tile: { size: 46, radius: 16, fill: "tint", edge: true },
+    iconSize: "md",
+    captionSize: "xs",
+    captionLines: 1,
+    chevron: true,
+  },
   "The muted offer is a card on a sheet with a large tinted tile"
 );
-if (offerLook({ tone: "deep", end: "none" }).chevron || !offerLook({ tone: "quiet", end: "chevron" }).chevron) {
+if (
+  offerLook({ tone: "deep", end: "none" }).chevron ||
+  !offerLook({ tone: "quiet", end: "chevron" }).chevron
+) {
   throw new Error("An offer's end is the caller's when it says so.");
 }
 
@@ -904,20 +1008,46 @@ if (offerLook({ tone: "deep", end: "none" }).chevron || !offerLook({ tone: "quie
 const { statTileLook, ringArc } = await import("../dist/stat-look.js");
 same(
   statTileLook({ layout: "stack", selected: false }),
-  { direction: "column", align: "center", radius: 22, padding: 12, gap: 6, edge: "subtle", edgeWidth: 1 },
+  {
+    direction: "column",
+    align: "center",
+    radius: 22,
+    padding: 12,
+    gap: 6,
+    edge: "subtle",
+    edgeWidth: 1,
+  },
   "A stacked stat tile centres its figure on a 22 card"
 );
 same(
   statTileLook({ layout: "inline", selected: true }),
-  { direction: "row", align: "center", radius: 20, padding: 14, gap: 10, edge: "accent", edgeWidth: 1.5 },
+  {
+    direction: "row",
+    align: "center",
+    radius: 20,
+    padding: 14,
+    gap: 10,
+    edge: "accent",
+    edgeWidth: 1.5,
+  },
   "A chosen inline stat tile wears the accent edge"
 );
 const arc = ringArc(76, 7, 0.25);
-if (Math.abs(arc.radius - 34.5) > 1e-9 || Math.abs(arc.filled - arc.length / 4) > 1e-9) {
-  throw new Error(`A ring's arc is its share of the circumference: ${JSON.stringify(arc)}`);
+if (
+  Math.abs(arc.radius - 34.5) > 1e-9 ||
+  Math.abs(arc.filled - arc.length / 4) > 1e-9
+) {
+  throw new Error(
+    `A ring's arc is its share of the circumference: ${JSON.stringify(arc)}`
+  );
 }
-if (ringArc(76, 7, 1.4).filled !== ringArc(76, 7, 1).filled || ringArc(76, 7, -1).filled !== 0) {
-  throw new Error("A ring's share is clamped between nothing and the whole circle.");
+if (
+  ringArc(76, 7, 1.4).filled !== ringArc(76, 7, 1).filled ||
+  ringArc(76, 7, -1).filled !== 0
+) {
+  throw new Error(
+    "A ring's share is clamped between nothing and the whole circle."
+  );
 }
 
 // A destructive action that leaves a whole screen keeps its outline: the pill with the
@@ -925,7 +1055,13 @@ if (ringArc(76, 7, 1.4).filled !== ringArc(76, 7, 1).filled || ringArc(76, 7, -1
 const { buttonLook } = await import("../dist/button-look.js");
 same(
   buttonLook("outlineDanger"),
-  { fill: "none", edge: "subtle", ink: "danger", gradient: false, shadow: false },
+  {
+    fill: "none",
+    edge: "subtle",
+    ink: "danger",
+    gradient: false,
+    shadow: false,
+  },
   "The outlined danger button is a red word in a subtle outline"
 );
 same(
@@ -935,7 +1071,13 @@ same(
 );
 same(
   buttonLook("primary"),
-  { fill: "primary", edge: "none", ink: "onPrimary", gradient: true, shadow: true },
+  {
+    fill: "primary",
+    edge: "none",
+    ink: "onPrimary",
+    gradient: true,
+    shadow: true,
+  },
   "The primary button keeps its gradient and its shadow"
 );
 
@@ -945,19 +1087,30 @@ const { iconButtonBox } = await import("../dist/icon-button-look.js");
 for (const size of ["xs", "sm"]) {
   const { box, reach } = iconButtonBox(size, getNativeTouchTarget("android"));
   if (box + 2 * reach < getNativeTouchTarget("android")) {
-    throw new Error(`An ${size} icon button reaches ${box + 2 * reach}, short of the target.`);
+    throw new Error(
+      `An ${size} icon button reaches ${box + 2 * reach}, short of the target.`
+    );
   }
 }
 if (iconButtonBox("xs", 48).box !== 16) {
-  throw new Error("An xs icon button takes only its glyph's width, so the row keeps its words.");
+  throw new Error(
+    "An xs icon button takes only its glyph's width, so the row keeps its words."
+  );
 }
 
 // A row that cannot open anything never pretends it can: no chevron, no action.
-const { resolveRowTrailing, rowValueSize, rowGlyphPaint, rowTextLines } = await import(
-  "../dist/row-look.js"
+const { resolveRowTrailing, rowValueSize, rowGlyphPaint, rowTextLines } =
+  await import("../dist/row-look.js");
+same(
+  resolveRowTrailing(true, undefined),
+  { kind: "chevron" },
+  "A pressable row opens with a chevron"
 );
-same(resolveRowTrailing(true, undefined), { kind: "chevron" }, "A pressable row opens with a chevron");
-same(resolveRowTrailing(false, undefined), { kind: "none" }, "A row that only reports ends in nothing");
+same(
+  resolveRowTrailing(false, undefined),
+  { kind: "none" },
+  "A row that only reports ends in nothing"
+);
 same(
   resolveRowTrailing(false, { kind: "chevron" }),
   { kind: "none" },
@@ -971,12 +1124,20 @@ same(
 // A control is its own target: a row that only reports may still end in a choice or
 // a button, and a date is a fact either way.
 for (const trailing of [
-  { kind: "choice", items: [], value: "a", onChange: () => {}, accessibilityLabel: "x" },
+  {
+    kind: "choice",
+    items: [],
+    value: "a",
+    onChange: () => {},
+    accessibilityLabel: "x",
+  },
   { kind: "button", label: "Quitar", onPress: () => {} },
   { kind: "date", weekday: "LUN", day: "16" },
 ]) {
   if (resolveRowTrailing(false, trailing) !== trailing) {
-    throw new Error(`A row that only reports must keep its ${trailing.kind} trailing.`);
+    throw new Error(
+      `A row that only reports must keep its ${trailing.kind} trailing.`
+    );
   }
 }
 
@@ -993,13 +1154,54 @@ same(
 const { datumLines } = await import("../dist/datum-look.js");
 same(
   datumLines({}),
-  { value: "Sin responder", answered: false, origin: undefined, answer: "Responder" },
+  {
+    value: "Sin responder",
+    answered: false,
+    origin: undefined,
+    answer: "Responder",
+    hint: "Responder",
+  },
   "An unanswered datum says so and offers the answer"
 );
 same(
   datumLines({ value: "En casa", origin: "Declarado por ti" }),
-  { value: "En casa", answered: true, origin: "Declarado por ti", answer: undefined },
+  {
+    value: "En casa",
+    answered: true,
+    origin: "Declarado por ti",
+    answer: undefined,
+    hint: "Cambiar",
+  },
   "An answered datum shows its origin and offers nothing else"
+);
+
+// The app speaks the person's language; the row must not answer in Spanish for it.
+const english = {
+  unanswered: "Not answered",
+  answer: "Answer",
+  change: "Change",
+};
+same(
+  datumLines({}, english),
+  {
+    value: "Not answered",
+    answered: false,
+    origin: undefined,
+    answer: "Answer",
+    hint: "Answer",
+  },
+  "An unanswered datum says so in the words the app gives it"
+);
+same(
+  datumLines({ value: "At home", origin: "Declared by you" }, english),
+  {
+    value: "At home",
+    answered: true,
+    origin: "Declared by you",
+    answer: undefined,
+    hint: "Change",
+  },
+  "An answered datum hints at changing it in the words the app gives it"
 );
 
 const { rowTitleShrink } = await import("../dist/row-look.js");
@@ -1010,7 +1212,9 @@ same(
 );
 
 if (rowValueSize(undefined) !== "sm" || rowValueSize("lg") !== "lg") {
-  throw new Error("A row's figure is small unless the screen asks for another size.");
+  throw new Error(
+    "A row's figure is small unless the screen asks for another size."
+  );
 }
 same(
   [undefined, "quiet", "neutral", "danger"].map(rowGlyphPaint),
@@ -1021,41 +1225,89 @@ same(
 // Round two of TECH-327: what Space keeps as it is today, now drawn by the library.
 same(
   offerLook({ tone: "tonal" }),
-  { ground: "tonal", edge: true, radius: 18, padding: [16, 16], height: 0, gap: 12,
-    tile: { size: 0, radius: 0, fill: "none", edge: false }, iconSize: "md",
-    captionSize: "xs", captionLines: 0, chevron: false },
+  {
+    ground: "tonal",
+    edge: true,
+    radius: 18,
+    padding: [16, 16],
+    height: 0,
+    gap: 12,
+    tile: { size: 0, radius: 0, fill: "none", edge: false },
+    iconSize: "md",
+    captionSize: "xs",
+    captionLines: 0,
+    chevron: false,
+  },
   "The tonal offer is the accent ground with a bare mark and no arrow («Lo anterior…»)"
 );
 same(
   offerLook({ tone: "action" }),
-  { ground: "subtle", edge: true, radius: 18, padding: [12, 12], height: 0, gap: 14,
-    tile: { size: 36, radius: 12, fill: "muted", edge: false }, iconSize: "sm",
-    captionSize: "sm", captionLines: 0, chevron: false },
+  {
+    ground: "subtle",
+    edge: true,
+    radius: 18,
+    padding: [12, 12],
+    height: 0,
+    gap: 14,
+    tile: { size: 36, radius: 12, fill: "muted", edge: false },
+    iconSize: "sm",
+    captionSize: "sm",
+    captionLines: 0,
+    chevron: false,
+  },
   "The action offer is a card in a sheet's menu, its tile quiet and no arrow"
 );
 const { offerPaint } = await import("../dist/offer-look.js");
 same(
   offerPaint({ tone: "action", danger: true }),
-  { ground: "danger", edge: "danger", tile: "danger", glyph: "danger", label: "md",
-    labelInk: "danger", captionInk: "muted" },
+  {
+    ground: "danger",
+    edge: "danger",
+    tile: "danger",
+    glyph: "danger",
+    label: "md",
+    labelInk: "danger",
+    captionInk: "muted",
+  },
   "A destructive action wears the danger ground, edge, tile and name"
 );
 same(
   offerPaint({ tone: "action" }),
-  { ground: "subtle", edge: "subtle", tile: "muted", glyph: "primary", label: "md",
-    labelInk: "primary", captionInk: "muted" },
+  {
+    ground: "subtle",
+    edge: "subtle",
+    tile: "muted",
+    glyph: "primary",
+    label: "md",
+    labelInk: "primary",
+    captionInk: "muted",
+  },
   "An ordinary action is quiet: primary glyph on the muted tile"
 );
 same(
   offerPaint({ tone: "tonal" }),
-  { ground: "tonal", edge: "accent", tile: "none", glyph: "tone", label: "sm",
-    labelInk: "primary", captionInk: "secondary" },
+  {
+    ground: "tonal",
+    edge: "accent",
+    tile: "none",
+    glyph: "tone",
+    label: "sm",
+    labelInk: "primary",
+    captionInk: "secondary",
+  },
   "The tonal offer edges in the accent and sets its name a step down"
 );
 same(
   offerPaint({ tone: "quiet", danger: true }),
-  { ground: "surface", edge: "subtle", tile: "tonal", glyph: "tone", label: "md",
-    labelInk: "primary", captionInk: "muted" },
+  {
+    ground: "surface",
+    edge: "subtle",
+    tile: "tonal",
+    glyph: "tone",
+    label: "md",
+    labelInk: "primary",
+    captionInk: "muted",
+  },
   "Only an action can be destructive"
 );
 
@@ -1065,7 +1317,12 @@ same(
   "An outlined badge draws only its edge and word in the tone («Récord»)"
 );
 same(
-  badgeLook({ tone: "success", variant: "outline", uppercase: false, dot: true }),
+  badgeLook({
+    tone: "success",
+    variant: "outline",
+    uppercase: false,
+    dot: true,
+  }),
   look("none", "tone", "tone", "control", "xs", false, true),
   "The outlined live state keeps its dot in sentence case («Activo»)"
 );
@@ -1073,12 +1330,18 @@ same(
 const { chipPaint } = await import("../dist/chip-look.js");
 same(
   [false, true].map((selected) => chipPaint({ selected })),
-  [{ ground: "surface", edge: "subtle", ink: "secondary" }, { ground: "tonal", edge: "accent", ink: "accent" }],
+  [
+    { ground: "surface", edge: "subtle", ink: "secondary" },
+    { ground: "tonal", edge: "accent", ink: "accent" },
+  ],
   "A chip keeps its ground and edge, and the accent when chosen"
 );
 same(
   [false, true].map((selected) => chipPaint({ selected, variant: "bare" })),
-  [{ ground: "none", edge: "none", ink: "secondary" }, { ground: "tonal", edge: "accent", ink: "accent" }],
+  [
+    { ground: "none", edge: "none", ink: "secondary" },
+    { ground: "tonal", edge: "accent", ink: "accent" },
+  ],
   "A bare chip is only its word until it is chosen («Elige un mes»)"
 );
 same(
@@ -1087,45 +1350,94 @@ same(
   "A bare chip that cannot be chosen stays bare"
 );
 
-const { rowDensity, rowNameRole, rowValuePaint, rowFrame } = await import("../dist/row-look.js");
+const { rowDensity, rowNameRole, rowValuePaint, rowFrame } = await import(
+  "../dist/row-look.js"
+);
 same(
-  [rowDensity({}), rowDensity({ hasIcon: true }), rowDensity({ hasPreview: true }), rowDensity({ size: "sm" })],
-  [{ name: "md", preview: 56 }, { name: "sm", preview: 56 }, { name: "sm", preview: 56 }, { name: "sm", preview: 40 }],
+  [
+    rowDensity({}),
+    rowDensity({ hasIcon: true }),
+    rowDensity({ hasPreview: true }),
+    rowDensity({ size: "sm" }),
+  ],
+  [
+    { name: "md", preview: 56 },
+    { name: "sm", preview: 56 },
+    { name: "sm", preview: 56 },
+    { name: "sm", preview: 40 },
+  ],
   "A small row sets its name a step down and its picture at 40; a glyph or a picture also takes the name a step down"
 );
-if (rowNameRole("outlined") !== "body" || rowNameRole("surface") !== "control") {
-  throw new Error("An outlined row is a link and names it in the body's weight.");
+if (
+  rowNameRole("outlined") !== "body" ||
+  rowNameRole("surface") !== "control"
+) {
+  throw new Error(
+    "An outlined row is a link and names it in the body's weight."
+  );
 }
 same(
-  [rowValuePaint({}), rowValuePaint({ tone: "primary", face: "data" }), rowValuePaint({ tone: "muted", face: "data" })],
-  [{ role: "poster", ink: "accent" }, { role: "data", ink: "primary" }, { role: "data", ink: "muted" }],
+  [
+    rowValuePaint({}),
+    rowValuePaint({ tone: "primary", face: "data" }),
+    rowValuePaint({ tone: "muted", face: "data" }),
+  ],
+  [
+    { role: "poster", ink: "accent" },
+    { role: "data", ink: "primary" },
+    { role: "data", ink: "muted" },
+  ],
   "A row's figure is the accent poster unless the screen asks for plain data («$19.900»)"
 );
 same(
-  [rowFrame({ tone: "surface" }), rowFrame({ tone: "outlined" }), rowFrame({ tone: "outlined", grouped: true })],
-  [{ ground: "surface", edge: false, radius: "card" }, { ground: "none", edge: true, radius: "field" }, { ground: "none", edge: false, radius: "none" }],
+  [
+    rowFrame({ tone: "surface" }),
+    rowFrame({ tone: "outlined" }),
+    rowFrame({ tone: "outlined", grouped: true }),
+  ],
+  [
+    { ground: "surface", edge: false, radius: "card" },
+    { ground: "none", edge: true, radius: "field" },
+    { ground: "none", edge: false, radius: "none" },
+  ],
   "An outlined row is a bordered box on the screen's own ground («Dónde entrenas»)"
 );
 
 const { disclosureLook } = await import("../dist/disclosure-look.js");
 same(
   disclosureLook("select"),
-  { ground: "muted", edgeWidth: 1.5, radius: 14, minHeight: 52, label: "2xs", value: "md", glyph: "expand" },
+  {
+    ground: "muted",
+    edgeWidth: 1.5,
+    radius: 14,
+    minHeight: 52,
+    label: "2xs",
+    value: "md",
+    glyph: "expand",
+  },
   "A select reads as a picker: the small label over the value and a down chevron («+57»)"
 );
-if (disclosureLook("field").glyph !== "next" || disclosureLook("stacked").glyph !== "none") {
+if (
+  disclosureLook("field").glyph !== "next" ||
+  disclosureLook("stacked").glyph !== "none"
+) {
   throw new Error("The field and stacked disclosures keep their ends.");
 }
 
 const { alertMarkSize } = await import("../dist/alert-look.js");
 if (alertMarkSize(undefined) !== "xs" || alertMarkSize("md") !== "md") {
-  throw new Error("An alert's mark is small unless a panel asks for the larger one.");
+  throw new Error(
+    "An alert's mark is small unless a panel asks for the larger one."
+  );
 }
 
 const { noteAlign } = await import("../dist/note-look.js");
 same(
   [noteAlign(undefined), noteAlign("center")],
-  [{ justify: "flex-start", grow: true }, { justify: "center", grow: false }],
+  [
+    { justify: "flex-start", grow: true },
+    { justify: "center", grow: false },
+  ],
   "A centred note sits in the middle and its phrase stops filling the row («Solo tú la ves»)"
 );
 
@@ -1187,7 +1499,9 @@ same(
   "A channel that cannot be used is unavailable even for a locked row"
 );
 if (switchCellName("Permisos", "Correo") !== "Permisos, Correo") {
-  throw new Error("A cell is named by its row, then its column: «Permisos, Correo».");
+  throw new Error(
+    "A cell is named by its row, then its column: «Permisos, Correo»."
+  );
 }
 if (
   SWITCH_COLUMN_WIDTH < getNativeTouchTarget("android") ||
@@ -1198,7 +1512,9 @@ if (
 }
 
 // A monogram shows one letter for a routine and two initials for a person.
-const { markOf, initialsOf, monogramLook } = await import("../dist/monogram-look.js");
+const { markOf, initialsOf, monogramLook } = await import(
+  "../dist/monogram-look.js"
+);
 same(
   [markOf("Empuje"), markOf("3 días fuerza"), markOf("  "), markOf("123")],
   ["E", "D", "·", "1"],
@@ -1232,9 +1548,8 @@ same(
 );
 
 // A before and after pair reads as one sentence of the caller's words and stacks at large text.
-const { beforeAfterLayout, beforeAfterReading, BEFORE_AFTER_STACK_SCALE } = await import(
-  "../dist/before-after-look.js"
-);
+const { beforeAfterLayout, beforeAfterReading, BEFORE_AFTER_STACK_SCALE } =
+  await import("../dist/before-after-look.js");
 same(
   beforeAfterReading(
     { label: "Lo que registraste", value: "100 kg × 6" },
@@ -1244,7 +1559,12 @@ same(
   "The pair is read as label and value, before then after, with no word of its own"
 );
 same(
-  [beforeAfterLayout(1), beforeAfterLayout(1.29), beforeAfterLayout(BEFORE_AFTER_STACK_SCALE), beforeAfterLayout(2)],
+  [
+    beforeAfterLayout(1),
+    beforeAfterLayout(1.29),
+    beforeAfterLayout(BEFORE_AFTER_STACK_SCALE),
+    beforeAfterLayout(2),
+  ],
   [
     { direction: "row", arrowTurn: 0 },
     { direction: "row", arrowTurn: 0 },
@@ -1259,11 +1579,31 @@ const { noteMarkOffset, NOTE_GROUP_GAP } = await import("../dist/note-look.js");
 same(
   [
     noteLook({ grouped: true, accent: true }),
-    noteLook({ grouped: true, size: "md", boxed: true, tile: true, outlined: true }),
+    noteLook({
+      grouped: true,
+      size: "md",
+      boxed: true,
+      tile: true,
+      outlined: true,
+    }),
   ],
   [
-    { textSize: "xs", iconSize: 16, boxed: false, tile: false, accent: true, outlined: false },
-    { textSize: "sm", iconSize: 16, boxed: false, tile: false, accent: false, outlined: false },
+    {
+      textSize: "xs",
+      iconSize: 16,
+      boxed: false,
+      tile: false,
+      accent: true,
+      outlined: false,
+    },
+    {
+      textSize: "sm",
+      iconSize: 16,
+      boxed: false,
+      tile: false,
+      accent: false,
+      outlined: false,
+    },
   ],
   "A grouped note draws a 16 mark and no ground, outline or tile of its own"
 );
@@ -1296,9 +1636,17 @@ same(
   [
     rowAccessibleName({ name: "Bodytech Chicó te invita" }),
     rowAccessibleName({ name: "Bodytech Chicó te invita", unread: "Sin leer" }),
-    rowAccessibleName({ name: "x", accessibilityLabel: "Bodytech Chicó te invita. Hace 5 min", unread: "Sin leer" }),
+    rowAccessibleName({
+      name: "x",
+      accessibilityLabel: "Bodytech Chicó te invita. Hace 5 min",
+      unread: "Sin leer",
+    }),
   ],
-  ["Bodytech Chicó te invita", "Bodytech Chicó te invita, Sin leer", "Bodytech Chicó te invita. Hace 5 min, Sin leer"],
+  [
+    "Bodytech Chicó te invita",
+    "Bodytech Chicó te invita, Sin leer",
+    "Bodytech Chicó te invita. Hace 5 min, Sin leer",
+  ],
   "The unread word is read after the row's name, its own or the caller's"
 );
 same(
@@ -1315,7 +1663,9 @@ same(
 );
 const flip = { kind: "switch", value: false, onChange: () => {} };
 if (resolveRowTrailing(false, flip) !== flip || rowTextLines("switch") !== 2) {
-  throw new Error("A row that only reports keeps its switch, and lets its words wrap beside it.");
+  throw new Error(
+    "A row that only reports keeps its switch, and lets its words wrap beside it."
+  );
 }
 same(
   [
@@ -1331,18 +1681,31 @@ same(
     rowNoteSegments(undefined),
     rowNoteSegments("En Fuerza básica"),
     rowNoteSegments("Hace 5 min", "quiet"),
-    rowNoteSegments([{ text: "Ayer" }, { text: "Vence en 29 días", tone: "warning" }, { text: " " }], "quiet"),
+    rowNoteSegments(
+      [
+        { text: "Ayer" },
+        { text: "Vence en 29 días", tone: "warning" },
+        { text: " " },
+      ],
+      "quiet"
+    ),
   ],
   [
     [],
     [{ text: "En Fuerza básica", tone: "accent" }],
     [{ text: "Hace 5 min", tone: "quiet" }],
-    [{ text: "Ayer", tone: "quiet" }, { text: "Vence en 29 días", tone: "warning" }],
+    [
+      { text: "Ayer", tone: "quiet" },
+      { text: "Vence en 29 días", tone: "warning" },
+    ],
   ],
   "A note is one phrase or tone segments; an empty segment leaves no lone separator"
 );
 same(
-  [rowNoteSpoken([]), rowNoteSpoken([{ text: "Ayer" }, { text: "Vence en 29 días" }])],
+  [
+    rowNoteSpoken([]),
+    rowNoteSpoken([{ text: "Ayer" }, { text: "Vence en 29 días" }]),
+  ],
   [undefined, "Ayer, Vence en 29 días"],
   "A note's segments are read in order with a pause, never the drawn separator"
 );
@@ -1356,20 +1719,38 @@ same(
 );
 same(
   buttonLook("secondary"),
-  { fill: "secondary", edge: "subtle", ink: "onSecondary", gradient: false, shadow: true },
+  {
+    fill: "secondary",
+    edge: "subtle",
+    ink: "onSecondary",
+    gradient: false,
+    shadow: true,
+  },
   "The neutral pill a notice opens with is the secondary button, never the accent"
 );
-const rowSource = await readFile(resolve(packageRoot, "src/content-row.tsx"), "utf8");
-if (!rowSource.includes("SwitchTrack") || !rowSource.includes('accessibilityRole="switch"')) {
-  throw new Error("A row's switch must draw through SwitchTrack and be read as a switch.");
+const rowSource = await readFile(
+  resolve(packageRoot, "src/content-row.tsx"),
+  "utf8"
+);
+if (
+  !rowSource.includes("SwitchTrack") ||
+  !rowSource.includes('accessibilityRole="switch"')
+) {
+  throw new Error(
+    "A row's switch must draw through SwitchTrack and be read as a switch."
+  );
 }
 if (!rowSource.includes("accessibilityActions")) {
-  throw new Error("A row that opens must offer its trailing button as an accessibility action.");
+  throw new Error(
+    "A row that opens must offer its trailing button as an accessibility action."
+  );
 }
 // Android measured the shrinking name with one break strategy and laid it out with another,
 // so «Atlas Box» wrapped «Box» onto a line it had no height for and showed «Atlas».
 if (!rowSource.includes('textBreakStrategy="simple"')) {
-  throw new Error("A row's name must break with the simple strategy, or Android drops its last word.");
+  throw new Error(
+    "A row's name must break with the simple strategy, or Android drops its last word."
+  );
 }
 
 // The dot on an icon button sits on the corner's arc, ringed in the canvas, and inside
@@ -1381,7 +1762,13 @@ same(
   [
     iconButtonDot({ box: 44, radius: 22, glyph: 16, bare: false }),
     iconButtonDot({ box: 36, radius: 18, glyph: 16, bare: false }),
-    iconButtonDot({ box: 36, radius: 18, glyph: 16, bare: false, clipped: true }),
+    iconButtonDot({
+      box: 36,
+      radius: 18,
+      glyph: 16,
+      bare: false,
+      clipped: true,
+    }),
     iconButtonDot({ box: 44, radius: 22, glyph: 24, bare: true }),
     iconButtonDot({ box: 16, radius: 8, glyph: 16, bare: true }),
   ],
@@ -1397,7 +1784,10 @@ same(
 if (ICON_BUTTON_DOT !== 8 || ICON_BUTTON_DOT_RING !== 2) {
   throw new Error("The icon button's dot is 8 with a 2 canvas ring.");
 }
-const iconButtonSource = await readFile(resolve(packageRoot, "src/icon-button.tsx"), "utf8");
+const iconButtonSource = await readFile(
+  resolve(packageRoot, "src/icon-button.tsx"),
+  "utf8"
+);
 if (!iconButtonSource.includes("theme.color.background.canvas")) {
   throw new Error("The icon button's dot must be ringed in the canvas colour.");
 }
@@ -1414,36 +1804,64 @@ same(
   { markGap: 20, textGap: 8, actionGap: 24 },
   "An empty state keeps its title and phrase together, apart from the mark"
 );
-const heroSource = await readFile(resolve(packageRoot, "src/hero-mark.tsx"), "utf8");
-if (!heroSource.includes("accent.tonal") || !heroSource.includes("no-hide-descendants")) {
-  throw new Error("The hero mark takes the accent's tonal tile and stays out of the reading.");
+const heroSource = await readFile(
+  resolve(packageRoot, "src/hero-mark.tsx"),
+  "utf8"
+);
+if (
+  !heroSource.includes("accent.tonal") ||
+  !heroSource.includes("no-hide-descendants")
+) {
+  throw new Error(
+    "The hero mark takes the accent's tonal tile and stays out of the reading."
+  );
 }
-const emptySource = await readFile(resolve(packageRoot, "src/empty.tsx"), "utf8");
+const emptySource = await readFile(
+  resolve(packageRoot, "src/empty.tsx"),
+  "utf8"
+);
 if (!emptySource.includes('accessibilityRole="header"')) {
   throw new Error("An empty state's title must be read as a header.");
 }
 
 // A skeleton block: its corners per shape, a circle's own width, and the pulse that
 // stands still when the phone asks for less motion.
-const { skeletonRadius, skeletonWidth, skeletonMotion } = await import("../dist/skeleton-look.js");
+const { skeletonRadius, skeletonWidth, skeletonMotion } = await import(
+  "../dist/skeleton-look.js"
+);
 same(
   [skeletonRadius("line"), skeletonRadius("block"), skeletonRadius("circle")],
   [4, 16, 9999],
   "A line is barely rounded, a block is a card, a circle is round"
 );
-same(skeletonWidth("circle", "100%", 40), 40, "A circle is as wide as it is tall");
-same(skeletonWidth("line", "60%", 12), "60%", "A line keeps the width it was given");
+same(
+  skeletonWidth("circle", "100%", 40),
+  40,
+  "A circle is as wide as it is tall"
+);
+same(
+  skeletonWidth("line", "60%", 12),
+  "60%",
+  "A line keeps the width it was given"
+);
 same(
   [skeletonMotion(false).animates, skeletonMotion(true).animates],
   [true, false],
   "A skeleton breathes, and stands still when motion is reduced"
 );
 same(
-  [skeletonMotion(false).rest, skeletonMotion(false).dim, skeletonMotion(false).halfCycleMs],
+  [
+    skeletonMotion(false).rest,
+    skeletonMotion(false).dim,
+    skeletonMotion(false).halfCycleMs,
+  ],
   [1, 0.45, 700],
   "It breathes between full and 45 % over the slowest duration"
 );
-const skeletonSource = await readFile(resolve(packageRoot, "src/skeleton.tsx"), "utf8");
+const skeletonSource = await readFile(
+  resolve(packageRoot, "src/skeleton.tsx"),
+  "utf8"
+);
 if (
   !skeletonSource.includes("surfaceMuted") ||
   !skeletonSource.includes("no-hide-descendants") ||
