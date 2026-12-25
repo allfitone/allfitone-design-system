@@ -1,4 +1,4 @@
-export const designSystemVersion = "0.20.2" as const;
+export const designSystemVersion = "0.21.0" as const;
 
 export const allfitoneReact = {
   platform: "react",
