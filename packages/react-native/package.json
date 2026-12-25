@@ -28,6 +28,21 @@
       "react-native": "./dist/index.js",
       "import": "./dist/index.js"
     },
+    "./assistant-card": {
+      "types": "./dist/assistant-card.d.ts",
+      "react-native": "./dist/assistant-card.js",
+      "import": "./dist/assistant-card.js"
+    },
+    "./assistant-line": {
+      "types": "./dist/assistant-line.d.ts",
+      "react-native": "./dist/assistant-line.js",
+      "import": "./dist/assistant-line.js"
+    },
+    "./assistant-mark": {
+      "types": "./dist/assistant-mark.d.ts",
+      "react-native": "./dist/assistant-mark.js",
+      "import": "./dist/assistant-mark.js"
+    },
     "./backdrop": {
       "types": "./dist/backdrop.d.ts",
       "react-native": "./dist/backdrop.js",
