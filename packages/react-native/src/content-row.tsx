@@ -151,6 +151,11 @@ export interface ContentRowProps {
   readonly preview?: ReactNode;
   /** A glyph on a quiet tile, in place of a `preview`, for rows told apart by kind. */
   readonly icon?: IconName;
+  /**
+   * A mark drawn on that same tile, for one the icon set does not hold: the assistant's.
+   * Given with `icon`, it is the one drawn.
+   */
+  readonly glyph?: ReactNode;
   /** A word about the row's kind, drawn beside the name as a quiet badge. */
   readonly tag?: string;
   /**
@@ -251,6 +256,7 @@ export function ContentRow({
   previewMark,
   nameStyle = "default",
   icon,
+  glyph,
   tag,
   iconTone,
   tagTone = "accent",
@@ -295,7 +301,8 @@ export function ContentRow({
         : badgeToneColor(theme, iconTone as BadgeTone);
   const glyphGround =
     paint === "tone" ? withAlpha(glyphInk, 0.14) : theme.color.background.surfaceMuted;
-  const density = rowDensity({ size, hasIcon: icon !== undefined, hasPreview: preview !== undefined });
+  const tiled = icon !== undefined || glyph !== undefined;
+  const density = rowDensity({ size, hasIcon: tiled, hasPreview: preview !== undefined });
   const shape = rowFrame({ tone, grouped });
   const figure = rowValuePaint({ tone: valueTone, face: valueFace });
   const frame = [
@@ -346,7 +353,7 @@ export function ContentRow({
           )}
         </View>
       )}
-      {icon === undefined ? null : (
+      {!tiled ? null : (
         <View
           style={[
             styles.glyph,
@@ -355,7 +362,10 @@ export function ContentRow({
             strength,
           ]}
         >
-          <FoundationIcon name={icon} size="sm" color={glyphInk} decorative />
+          {glyph ??
+            (icon === undefined ? null : (
+              <FoundationIcon name={icon} size="sm" color={glyphInk} decorative />
+            ))}
         </View>
       )}
 

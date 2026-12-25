@@ -1507,6 +1507,10 @@ const assistantCardSource = await readFile(resolve(packageRoot, "src/assistant-c
 if (!assistantCardSource.includes("<AssistantMark") || !assistantCardSource.includes("{label}")) {
   throw new Error("An assistant card is known by its mark and the caller's label.");
 }
+// A row about the assistant carries its mark on the tile an icon would take.
+if (!rowSource.includes("{glyph ??")) {
+  throw new Error("A content row draws `glyph` on the icon's tile, ahead of `icon`.");
+}
 
 console.log(
   `Validated ${requiredOutputs.length} React Native adapter outputs, ` +
