@@ -1,5 +1,12 @@
 # @allfitone/react-native
 
+## 0.17.0
+
+### Minor Changes
+
+- 9ce8faa: The assistant has an identity on the phone: `AssistantMark` (a dot over an open arc, in the states rest, thinking, proposing and alert, each a different drawing), `AssistantCard` (mark and label, what it says, the evidence and the answers) and `AssistantLine` (one sentence beside the mark). It draws the same geometry as the web, and is known by its mark and its label, never by colour alone.
+- 1f45d70: `ContentRow` takes `glyph`: a mark drawn on the tile where `icon` goes, for one the icon set does not hold, so a row about the assistant carries its mark.
+
 ## 0.16.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @allfitone/react
 
+## 0.21.0
+
+### Minor Changes
+
+- c215c0b: The assistant has an identity: `AssistantMark` (a dot over an open arc, in the states rest, thinking, proposing and alert, each a different drawing), `AssistantCard` (the one surface it speaks from: mark and label, what it says, the evidence and the answers) and `AssistantLine` (one sentence beside the mark). The cyan belongs to the whole product, so the assistant is known by its mark and its label.
+
 ## 0.20.2
 
 ### Patch Changes
