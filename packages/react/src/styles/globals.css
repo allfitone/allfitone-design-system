@@ -519,6 +519,17 @@
   animation: afo-progress-indeterminate 1.35s ease-in-out infinite;
 }
 
+/* One dash and its gap: the dots of a thinking arc move on by exactly a step. */
+@keyframes afo-assistant-thinking {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+[data-slot="assistant-mark"][data-state="thinking"] [data-slot="assistant-mark-arc"] {
+  animation: afo-assistant-thinking 0.9s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   :where([data-slot]) {
     animation-duration: var(--afo-motion-reduced-duration) !important;
@@ -527,6 +538,11 @@
 
   [data-slot="progress-indicator"][data-indeterminate] {
     inset-inline-start: 31%;
+    animation: none !important;
+  }
+
+  /* The dotted arc already says «thinking»; it only stops travelling. */
+  [data-slot="assistant-mark"][data-state="thinking"] [data-slot="assistant-mark-arc"] {
     animation: none !important;
   }
 }

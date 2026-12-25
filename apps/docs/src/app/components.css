@@ -1755,3 +1755,78 @@
     align-self: flex-start;
   }
 }
+
+/* Assistant mark, card and line. */
+.assistant-mark-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  gap: var(--afo-space-4);
+  width: 100%;
+}
+
+.assistant-mark-demo figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--afo-space-3);
+  margin: 0;
+}
+
+.assistant-mark-demo__tile {
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border-radius: var(--afo-radius-circle);
+  background: var(--afo-color-background-surface-subtle);
+}
+
+.assistant-mark-demo figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: var(--afo-space-1);
+  color: var(--afo-color-text-secondary);
+  font-size: var(--afo-font-size-xs);
+  line-height: var(--afo-line-height-body);
+  text-align: center;
+}
+
+.assistant-mark-demo figcaption strong {
+  color: var(--afo-color-text-primary);
+  font-size: var(--afo-font-size-sm);
+}
+
+.assistant-card-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: var(--afo-space-4);
+  width: 100%;
+}
+
+.assistant-card-demo__change {
+  margin: 0 0 var(--afo-space-2);
+}
+
+.assistant-card-demo__change div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--afo-space-2);
+}
+
+.assistant-card-demo__change dd {
+  margin: 0;
+}
+
+.assistant-card-demo__change strong {
+  color: var(--afo-color-text-primary);
+}
+
+.assistant-line-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--afo-space-2);
+  width: 100%;
+}

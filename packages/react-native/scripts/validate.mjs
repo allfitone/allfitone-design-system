@@ -35,6 +35,7 @@ const importableOutputs = [
   "before-after-look.js",
   "hero-mark-look.js",
   "skeleton-look.js",
+  "assistant-mark-look.js",
 ];
 const nativeOnlyOutputs = [
   "badge.js",
@@ -80,6 +81,9 @@ const nativeOnlyOutputs = [
   "page-dots.js",
   "backdrop.js",
   "shadow-style.js",
+  "assistant-mark.js",
+  "assistant-card.js",
+  "assistant-line.js",
 ];
 const requiredOutputs = [...importableOutputs, ...nativeOnlyOutputs];
 
@@ -1452,6 +1456,60 @@ if (
   throw new Error(
     "A skeleton is drawn in the muted surface, stays out of the reading and honours reduced motion."
   );
+}
+
+// The assistant's mark: each state is a different drawing, and only thinking moves.
+const { assistantMarkGeometry, assistantMarkLook, assistantMarkMotion } = await import(
+  "../dist/assistant-mark-look.js"
+);
+same(
+  assistantMarkLook(undefined),
+  { ink: "accent", disc: false, closed: false, dotted: false, arcOpacity: 1 },
+  "The plain mark is the accent dot over a whole open arc"
+);
+same(
+  [
+    assistantMarkLook("rest").arcOpacity,
+    assistantMarkLook("thinking").dotted,
+    assistantMarkLook("proposing").disc,
+    assistantMarkLook("alert").closed,
+  ],
+  [0.55, true, true, true],
+  "At rest the arc dims, thinking dots it, proposing sets a disc and an alert closes it"
+);
+same(
+  [assistantMarkLook("proposing").ink, assistantMarkLook("alert").ink],
+  ["onPrimary", "warning"],
+  "The inverted mark is inked for the primary ground and an alert in the warning colour"
+);
+same(
+  ["rest", "thinking", "proposing", "alert"].map(
+    (state) => assistantMarkMotion(state, false).animates
+  ),
+  [false, true, false, false],
+  "Only the thinking mark moves"
+);
+same(
+  assistantMarkMotion("thinking", true).animates,
+  false,
+  "The thinking mark holds still when motion is reduced"
+);
+same(
+  [assistantMarkGeometry.arc, assistantMarkGeometry.dot.r, assistantMarkGeometry.stroke],
+  ["M12 28 A20 20 0 0 0 52 28", 9, 6],
+  "The mark keeps the geometry the web draws"
+);
+const markSource = await readFile(resolve(packageRoot, "src/assistant-mark.tsx"), "utf8");
+if (!markSource.includes("useReducedMotion") || !markSource.includes("no-hide-descendants")) {
+  throw new Error("The assistant's mark honours reduced motion and is decorative unless named.");
+}
+const assistantCardSource = await readFile(resolve(packageRoot, "src/assistant-card.tsx"), "utf8");
+if (!assistantCardSource.includes("<AssistantMark") || !assistantCardSource.includes("{label}")) {
+  throw new Error("An assistant card is known by its mark and the caller's label.");
+}
+// A row about the assistant carries its mark on the tile an icon would take.
+if (!rowSource.includes("{glyph ??")) {
+  throw new Error("A content row draws `glyph` on the icon's tile, ahead of `icon`.");
 }
 
 console.log(
