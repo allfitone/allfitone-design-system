@@ -33,6 +33,9 @@ import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMe
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@allfitone/react/components/pagination";
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverFooter, PopoverHeader, PopoverTitle, PopoverTrigger } from "@allfitone/react/components/popover";
 import { Progress, ProgressDescription, ProgressHeader, ProgressIndicator, ProgressLabel, ProgressTrack, ProgressValue } from "@allfitone/react/components/progress";
+import { AssistantCard, AssistantCardActions, AssistantCardContent, AssistantCardLabel, AssistantCardTitle } from "@allfitone/react/components/assistant-card";
+import { AssistantLine } from "@allfitone/react/components/assistant-line";
+import { AssistantMark } from "@allfitone/react/components/assistant-mark";
 import { PulseMark } from "@allfitone/react/components/pulse-mark";
 import { RadioGroup, RadioGroupItem } from "@allfitone/react/components/radio-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@allfitone/react/components/select";
@@ -1821,6 +1824,59 @@ export function ComponentCatalog({
             <div className="demo-row signature-wordmark">
               <PulseMark width={48} label="Training signal" />
               <strong>Live training signal</strong>
+            </div>
+          </ComponentSection>
+
+          <ComponentSection id="assistant-mark">
+            <div className="assistant-mark-demo">
+              <figure><span className="assistant-mark-demo__tile"><AssistantMark size={40} label="Assistant" /></span><figcaption><strong>Plain</strong>The mark itself</figcaption></figure>
+              <figure><span className="assistant-mark-demo__tile"><AssistantMark size={40} state="rest" label="Assistant at rest" /></span><figcaption><strong>Rest</strong>Present, asking for nothing</figcaption></figure>
+              <figure><span className="assistant-mark-demo__tile"><AssistantMark size={40} state="thinking" label="Assistant thinking" /></span><figcaption><strong>Thinking</strong>The arc runs in dots</figcaption></figure>
+              <figure><span className="assistant-mark-demo__tile"><AssistantMark size={72} state="proposing" label="Assistant proposing" /></span><figcaption><strong>Proposing</strong>Inverted: it has something to say</figcaption></figure>
+              <figure><span className="assistant-mark-demo__tile"><AssistantMark size={40} state="alert" label="Assistant alert" /></span><figcaption><strong>Alert</strong>The arc closes, in the warning colour</figcaption></figure>
+            </div>
+          </ComponentSection>
+
+          <ComponentSection id="assistant-card">
+            <div className="assistant-card-demo" lang="es">
+              <AssistantCard>
+                <AssistantCardLabel state="proposing">Spot · Propuesta</AssistantCardLabel>
+                <AssistantCardTitle>Lleva tres semanas en 80 kg de press banca. Baja a 75 kg esta semana y vuelve a subir.</AssistantCardTitle>
+                <AssistantCardContent>
+                  <dl className="assistant-card-demo__change"><div><dt>Press banca · carga</dt><dd><s>80 kg</s> <strong>75 kg</strong></dd></div></dl>
+                  Se apoya en sus sesiones del 2, 9 y 16 de diciembre.
+                </AssistantCardContent>
+                <AssistantCardActions>
+                  <Button size="sm">Confirmar</Button>
+                  <Button size="sm" variant="outline">Ajustar</Button>
+                  <Button size="sm" variant="outline">Descartar</Button>
+                  <Button size="sm" variant="ghost">No me avises de esto</Button>
+                </AssistantCardActions>
+              </AssistantCard>
+              <AssistantCard>
+                <AssistantCardLabel state="alert">Spot · Aviso</AssistantCardLabel>
+                <AssistantCardTitle>Laura lleva dos sesiones planeadas sin entrenar. La última fue el 12 de diciembre.</AssistantCardTitle>
+                <AssistantCardActions>
+                  <Button size="sm" variant="outline">Visto</Button>
+                  <Button size="sm" variant="ghost">No me avises de esto</Button>
+                </AssistantCardActions>
+              </AssistantCard>
+              <AssistantCard>
+                <AssistantCardLabel>Spot</AssistantCardLabel>
+                <AssistantCardTitle>Cayeron 2 reps en la serie 3. Para la última, baja a 55 kg y cierra las 8 con buena técnica.</AssistantCardTitle>
+                <AssistantCardActions>
+                  <Button size="sm">Usar 55 kg</Button>
+                  <Button size="sm" variant="outline">Seguir con 60</Button>
+                </AssistantCardActions>
+              </AssistantCard>
+            </div>
+          </ComponentSection>
+
+          <ComponentSection id="assistant-line" measure="card">
+            <div className="assistant-line-demo" lang="es">
+              <AssistantLine>Te faltan 78 g de proteína.</AssistantLine>
+              <AssistantLine state="rest">No tengo datos de tu sueño. Hoy no ajusto nada.</AssistantLine>
+              <AssistantLine state="thinking">Revisando tu semana…</AssistantLine>
             </div>
           </ComponentSection>
 

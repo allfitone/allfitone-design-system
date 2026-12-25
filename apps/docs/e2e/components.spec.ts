@@ -1241,6 +1241,38 @@ test("keeps the Ink & Signal signature stable in both themes", async ({ page }) 
   expect(lightSignal).toBe(darkSignal);
 });
 
+test("tells the assistant's states apart by their drawing, in both themes", async ({ page }) => {
+  await openCategory(page, "signature", "Signature");
+  const marks = page.locator("#assistant-mark");
+  const mark = (name: string) => marks.getByRole("img", { name, exact: true });
+  const arc = (name: string) => mark(name).locator('[data-slot="assistant-mark-arc"]');
+
+  // A state is a different shape, so it still reads without telling the colours apart.
+  expect(await arc("Assistant at rest").evaluate((element) => element.tagName)).toBe("path");
+  await expect(arc("Assistant at rest")).toHaveAttribute("opacity", "0.55");
+  await expect(arc("Assistant thinking")).toHaveAttribute("stroke-dasharray", "2 12");
+  await expect(mark("Assistant proposing").locator('[data-slot="assistant-mark-disc"]')).toHaveCount(1);
+  expect(await arc("Assistant alert").evaluate((element) => element.tagName)).toBe("circle");
+
+  const ink = () => mark("Assistant").evaluate((element) => getComputedStyle(element).color);
+  const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(await ink()).not.toBe(await ground());
+  await chooseTheme(page, "light");
+  expect(await ink()).not.toBe(await ground());
+
+  // A card is known by its mark and its label, and holds the answers it was given.
+  const card = page.locator('#assistant-card [data-slot="assistant-card"]').first();
+  await expect(card.locator('[data-slot="assistant-mark"]')).toHaveAttribute("data-state", "proposing");
+  await expect(card.locator('[data-slot="assistant-card-label"]')).toHaveText("Spot · Propuesta");
+  await expect(card.getByRole("button")).toHaveCount(4);
+
+  const travelling = () =>
+    arc("Assistant thinking").evaluate((element) => getComputedStyle(element).animationName);
+  expect(await travelling()).toBe("afo-assistant-thinking");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  expect(await travelling()).toBe("none");
+});
+
 test("renders the brand entrance as a static final frame for reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/foundations/motion?motion=reduced");
