@@ -64,7 +64,7 @@ The package root remains metadata-only. There is no component barrel because exp
 | Forms | Field, Label, Input, Textarea, CodeField |
 | Selection | Checkbox, RadioGroup, Switch, ToggleGroup, Select, Combobox, DatePicker, TimePicker, Calendar, Tabs |
 | Data display | Text, Table, DataTable, Avatar, Badge, Card, AreaChart, BarChart, BarList, Skeleton, Empty |
-| Signature | AccentBlock, StatStrip, TickRing, PulseMark, AnimatedBrandLockup |
+| Signature | AccentBlock, StatStrip, TickRing, PulseMark, AnimatedBrandLockup, AssistantMark, AssistantCard, AssistantLine |
 | Overlays | Dialog, AlertDialog, Sheet, Popover, Tooltip, CommandDialog |
 | Feedback | Progress, Alert, Sonner/Toast, Spinner |
 | Composition | Collapsible, Separator |
