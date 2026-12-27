@@ -69,6 +69,11 @@ describe("theme adapter", () => {
     expect(light).toContain("--afo-action-on-fill: var(--afo-color-neutral-white);");
   });
 
+  it("tells the browser which surface to draw its own parts for", () => {
+    expect(rule(':root,\n[data-afo-theme="dark"]')).toContain("color-scheme: dark;");
+    expect(rule('[data-afo-theme="light"]')).toContain("color-scheme: light;");
+  });
+
   it("keeps the signal on an ink panel, which stays dark on either theme", () => {
     const panel = rule('[data-slot="access-panel"],\n[data-slot="setup-panel-intro"]');
 

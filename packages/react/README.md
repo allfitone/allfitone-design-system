@@ -55,7 +55,7 @@ Available public component subpaths are:
 - actions: `button` and `icon-button`;
 - navigation: `breadcrumb`, `navigation-menu`, `dropdown-menu`, `pagination`, `drawer`, `sidebar`, `workspace-shell`, `setup-shell`, and `command`;
 - entry: `access-shell` for responsive, brand-led authentication and product-entry pages, `setup-shell` for multi-step activation and onboarding, `device-gate` for replacing compact-phone workspaces with device guidance, and `site-shell` for the shared header and footer of public product sites;
-- forms: `field`, `label`, `input`, `textarea`, and `code-field` for a short numeric code such as an email verification;
+- forms: `field`, `label`, `input`, `textarea`, `search-field` for the text that narrows a list, and `code-field` for a short numeric code such as an email verification;
 - selection: `checkbox`, `radio-group`, `switch`, `toggle-group`, `select`, `combobox`, `date-picker`, `time-picker`, `calendar`, `tabs`, and `choice-card`;
 - data display: `table`, `data-table`, `avatar`, `badge`, `card`, `chart`, `bar-list`, `skeleton`, and `empty`;
 - signature: `accent-block`, `stat-strip`, `tick-ring`, `pulse-mark`, `animated-brand-lockup`, and the assistant's `assistant-mark`, `assistant-card` and `assistant-line`;
@@ -144,6 +144,11 @@ selection, grouped rich options, removable chips, and async loading, empty, and
 error messages. Keep `ComboboxStatus` mounted and update its children when a
 remote request changes state. For async collections, retain any selected items
 in the `items` array so their labels remain available.
+
+`SearchField` is a controlled native search input with its own clear button in
+place of the browser's. `clearLabel` names that button in the product's language;
+clearing sends an empty string and returns focus to the input. `className` sizes
+the whole field and every other prop goes to the input.
 
 `Calendar` composes React DayPicker for single dates and ranges. Its public
 props support controlled selection, disabled matchers, locale and timezone
