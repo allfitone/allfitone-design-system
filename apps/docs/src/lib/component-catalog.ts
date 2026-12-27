@@ -80,6 +80,7 @@ export const componentCategories = [
       item("forms", "input", "Input", "A 44 px target with theme-aware boundaries.", "@allfitone/react/components/input", ["Hover / focus", "Disabled", "Invalid", "Placeholder is not a label"]),
       item("forms", "textarea", "Textarea", "Content grows without clipping essential instructions.", "@allfitone/react/components/textarea", ["Focus", "Disabled", "Invalid", "Long content"]),
       item("forms", "code-field", "CodeField", "One real input under drawn boxes, so paste, one-time-code autofill and the accessible name work as on any field.", "@allfitone/react/components/code-field", ["Digits only", "Paste / autofill", "Invalid", "One accessible name"]),
+      item("forms", "search-field", "SearchField", "A native search input with the Design System's own clear button, so the mark looks and behaves the same in every browser and theme.", "@allfitone/react/components/search-field", ["Clear returns focus", "Native search semantics", "44 px target", "Disabled"]),
       item("forms", "field", "Field", "Label, help and error text form one accessible relationship.", "@allfitone/react/components/field", ["Description relationship", "Textual error", "aria-invalid", "Error announcement"]),
     ],
   },
