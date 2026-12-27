@@ -1,5 +1,11 @@
 # @allfitone/react
 
+## 0.22.1
+
+### Patch Changes
+
+- ba0ade2: `Textarea` no longer shows the browser's resize corner. It already grows with its text.
+
 ## 0.22.0
 
 ### Minor Changes
