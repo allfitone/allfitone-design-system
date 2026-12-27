@@ -27,8 +27,11 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem,
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@allfitone/react/components/empty";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@allfitone/react/components/field";
 import { IconButton } from "@allfitone/react/components/icon-button";
+import { IconTile } from "@allfitone/react/components/icon-tile";
 import { Input } from "@allfitone/react/components/input";
 import { Label } from "@allfitone/react/components/label";
+import { MiniBars } from "@allfitone/react/components/mini-bars";
+import { NavTabs, NavTabsLink } from "@allfitone/react/components/nav-tabs";
 import { NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger } from "@allfitone/react/components/navigation-menu";
 import { Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious } from "@allfitone/react/components/pagination";
 import { Popover, PopoverClose, PopoverContent, PopoverDescription, PopoverFooter, PopoverHeader, PopoverTitle, PopoverTrigger } from "@allfitone/react/components/popover";
@@ -36,7 +39,9 @@ import { Progress, ProgressDescription, ProgressHeader, ProgressIndicator, Progr
 import { AssistantCard, AssistantCardActions, AssistantCardContent, AssistantCardLabel, AssistantCardTitle } from "@allfitone/react/components/assistant-card";
 import { AssistantLine } from "@allfitone/react/components/assistant-line";
 import { AssistantMark } from "@allfitone/react/components/assistant-mark";
+import { PersonChip, PersonChipMore } from "@allfitone/react/components/person-chip";
 import { PulseMark } from "@allfitone/react/components/pulse-mark";
+import { Quote } from "@allfitone/react/components/quote";
 import { SearchField } from "@allfitone/react/components/search-field";
 import { RadioGroup, RadioGroupItem } from "@allfitone/react/components/radio-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@allfitone/react/components/select";
@@ -51,6 +56,7 @@ import { Switch } from "@allfitone/react/components/switch";
 import { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, TableSortButton, TableState } from "@allfitone/react/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@allfitone/react/components/tabs";
 import { Text } from "@allfitone/react/components/text";
+import { TextLink } from "@allfitone/react/components/text-link";
 import { Textarea } from "@allfitone/react/components/textarea";
 import { TimePicker } from "@allfitone/react/components/time-picker";
 import { TickRing } from "@allfitone/react/components/tick-ring";
@@ -1133,6 +1139,57 @@ function TextSpecimen() {
         <Text as="span" role="label" size="xs" color="muted" uppercase>Scope</Text>
         <Text as="span" role="control" size="sm" color="accent">See the sessions</Text>
       </div>
+      <div className="text-specimen__row">
+        <Text as="strong" size="sm" weight="semibold">Laura Gómez</Text>
+        <Text as="span" size="sm" color="secondary" tabular>12 sessions</Text>
+      </div>
+    </div>
+  );
+}
+
+function TextLinkSpecimen() {
+  return (
+    <div className="demo-stack">
+      <Text size="sm">Activating confirms that you accept the <TextLink href="#text-link">terms of service</TextLink>.</Text>
+      <Text as="strong" size="sm" weight="semibold"><TextLink href="#text-link" tone="inherit">Laura Gómez</TextLink></Text>
+      <Text as="strong" size="sm" weight="semibold"><TextLink href="#text-link" tone="inherit" underline="hover">Lower body strength</TextLink></Text>
+      <Text as="div" size="sm"><TextLink href="#text-link" standalone>See the certificate</TextLink></Text>
+      <Card size="sm"><CardHeader><CardTitle><TextLink href="#text-link" tone="inherit" underline="hover" cover>Push day</TextLink></CardTitle><CardDescription>Strength · 6 movements</CardDescription></CardHeader></Card>
+    </div>
+  );
+}
+
+function PersonChipSpecimen() {
+  return (
+    <div className="demo-row">
+      <PersonChip name="Laura Gómez" initials="LG" detail="since 11 Nov" render={<a href="#person-chip" />} />
+      <PersonChip name="Mateo Ruiz" initials="MR" detail="since 14 Nov" />
+      <PersonChip name="s***@example.com" detail="Coach · expires 2 Dec" />
+      <PersonChipMore render={<a href="#person-chip" />}>and 7 more</PersonChipMore>
+    </div>
+  );
+}
+
+function MiniBarsSpecimen() {
+  return (
+    <div className="demo-row">
+      <Text as="strong" role="data" size="4xl">86%</Text>
+      <MiniBars values={[62, 71, null, 78, 86]} max={100} />
+    </div>
+  );
+}
+
+function IconTileSpecimen() {
+  return (
+    <div className="demo-stack">
+      <div className="demo-row">
+        <IconTile><FoundationIcon name="people" decorative /></IconTile>
+        <Text as="span" role="control" size="sm">3 new clients this week</Text>
+      </div>
+      <div className="demo-row">
+        <IconTile tone="warning"><FoundationIcon name="time" decorative /></IconTile>
+        <Text as="span" role="control" size="sm">1 request waits for your answer</Text>
+      </div>
     </div>
   );
 }
@@ -1555,6 +1612,17 @@ export function ComponentCatalog({
             </Breadcrumb>
           </ComponentSection>
 
+          <ComponentSection id="nav-tabs">
+            <NavTabs aria-label="Pages of Laura Gómez">
+              <NavTabsLink href="#nav-tabs">Card</NavTabsLink>
+              <NavTabsLink href="#nav-tabs">Profile</NavTabsLink>
+              <NavTabsLink href="#nav-tabs" aria-current="page">Sessions</NavTabsLink>
+              <NavTabsLink href="#nav-tabs">Progress</NavTabsLink>
+              <NavTabsLink href="#nav-tabs">Nutrition</NavTabsLink>
+              <NavTabsLink href="#nav-tabs">Measurements</NavTabsLink>
+            </NavTabs>
+          </ComponentSection>
+
           <ComponentSection id="navigation-menu">
             <NavigationMenu>
               <NavigationMenuList>
@@ -1791,13 +1859,18 @@ export function ComponentCatalog({
         {navigation}
         <div className="component-list">
           <ComponentSection id="text"><TextSpecimen /></ComponentSection>
+          <ComponentSection id="text-link"><TextLinkSpecimen /></ComponentSection>
+          <ComponentSection id="quote"><Quote><Text size="sm">Your coach will see the sessions you log, to adjust your plan.</Text></Quote></ComponentSection>
           <ComponentSection id="table"><TableSpecimen /></ComponentSection>
           <ComponentSection id="data-table"><DataTableSpecimen /></ComponentSection>
           <ComponentSection id="avatar"><AvatarSpecimen /></ComponentSection>
+          <ComponentSection id="person-chip"><PersonChipSpecimen /></ComponentSection>
           <ComponentSection id="badge"><div className="demo-row"><Badge>Active</Badge><Badge variant="code">ACT</Badge><Badge variant="success">Synced</Badge><Badge variant="warning">Review needed</Badge><Badge variant="info">New activity</Badge><Badge variant="destructive">Access blocked</Badge></div></ComponentSection>
           <ComponentSection id="card" measure="card"><Card data-state="active"><CardHeader><CardTitle>Strength cycle</CardTitle><CardDescription>4-week program · week 2</CardDescription><CardAction><Badge>Active</Badge></CardAction></CardHeader><CardContent><strong className="metric-value">18,420 kg</strong><p className="metric-caption">Volume completed this week</p></CardContent><CardFooter><Button size="sm" variant="ghost">Open program</Button></CardFooter></Card></ComponentSection>
           <ComponentSection id="chart"><ChartSpecimen /></ComponentSection>
           <ComponentSection id="bar-list"><BarListSpecimen /></ComponentSection>
+          <ComponentSection id="mini-bars"><MiniBarsSpecimen /></ComponentSection>
+          <ComponentSection id="icon-tile"><IconTileSpecimen /></ComponentSection>
           <ComponentSection id="skeleton" measure="card"><div className="skeleton-stack"><Skeleton className="skeleton-avatar" /><div><Skeleton className="skeleton-line skeleton-line--strong" /><Skeleton className="skeleton-line" /></div></div></ComponentSection>
           <ComponentSection id="empty"><Empty className="catalog-empty"><EmptyHeader><EmptyMedia variant="icon"><FoundationIcon name="activity" decorative /></EmptyMedia><EmptyTitle>No sessions yet</EmptyTitle><EmptyDescription>Record the first session to start building this member&apos;s history.</EmptyDescription></EmptyHeader><EmptyContent><Button size="sm"><FoundationIcon name="add" data-icon="inline-start" decorative />Record session</Button></EmptyContent></Empty></ComponentSection>
         </div>

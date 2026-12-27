@@ -14,9 +14,12 @@ select {
   -webkit-tap-highlight-color: transparent;
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+/* In the reset layer, so a link of the Design System shows its own ink and underline. */
+@layer afo-base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 button {
