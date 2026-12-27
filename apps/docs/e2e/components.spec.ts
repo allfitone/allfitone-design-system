@@ -1411,6 +1411,22 @@ test("empties a search from its own button and from the keyboard", async ({ page
   await expect(input).toBeFocused();
 });
 
+test("grows a long text box with its text instead of offering a resize corner", async ({ page }) => {
+  await openCategory(page, "forms", "Forms");
+  const box = page.locator("#textarea").getByRole("textbox", { name: "Coach notes" });
+  await expect(box).toHaveCSS("resize", "none");
+
+  const resting = await box.boundingBox();
+  await box.fill(Array.from({ length: 12 }, (_, line) => `Line ${line + 1}`).join("\n"));
+  await expect
+    .poll(async () => (await box.boundingBox())!.height)
+    .toBeGreaterThan(resting!.height);
+  expect(await box.evaluate((node) => node.scrollHeight - node.clientHeight)).toBeLessThanOrEqual(1);
+
+  await box.fill("");
+  await expect.poll(async () => (await box.boundingBox())!.height).toBe(resting!.height);
+});
+
 test("matches the approved component index and category composition", async ({ page }) => {
   test.skip(process.platform !== "win32", "Visual baselines are canonical on Windows.");
   await page.emulateMedia({ reducedMotion: "reduce" });
