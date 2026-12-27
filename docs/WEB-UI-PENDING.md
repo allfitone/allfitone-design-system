@@ -9,10 +9,10 @@ Components enter the Design System when they are expected to be reused by Allfit
 The following areas already have a canonical implementation:
 
 - actions: Button and IconButton;
-- navigation: Breadcrumb, NavigationMenu, DropdownMenu, Pagination, Drawer, Sidebar, WorkspaceShell, and Command;
+- navigation: Breadcrumb, NavTabs, NavigationMenu, DropdownMenu, Pagination, Drawer, Sidebar, WorkspaceShell, and Command;
 - forms: Field, Label, Input, Textarea, and SearchField;
 - selection: Checkbox, RadioGroup, Switch, ToggleGroup, Select, Combobox, DatePicker, Calendar, and Tabs;
-- data display: Table, DataTable, Avatar, Badge, Card, Skeleton, and Empty;
+- data display: Text, TextLink, Quote, Table, DataTable, Avatar, PersonChip, Badge, Card, MiniBars, IconTile, Skeleton, and Empty;
 - signature: AccentBlock, StatStrip, TickRing, and PulseMark;
 - overlays: Dialog, AlertDialog, Sheet, Popover, Tooltip, and CommandDialog;
 - feedback: Progress, Alert, Sonner/Toast, and Spinner.

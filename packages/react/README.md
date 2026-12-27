@@ -53,11 +53,11 @@ const body = Manrope({
 Available public component subpaths are:
 
 - actions: `button` and `icon-button`;
-- navigation: `breadcrumb`, `navigation-menu`, `dropdown-menu`, `pagination`, `drawer`, `sidebar`, `workspace-shell`, `setup-shell`, and `command`;
+- navigation: `breadcrumb`, `nav-tabs` for the pages one thing has, `navigation-menu`, `dropdown-menu`, `pagination`, `drawer`, `sidebar`, `workspace-shell`, `setup-shell`, and `command`;
 - entry: `access-shell` for responsive, brand-led authentication and product-entry pages, `setup-shell` for multi-step activation and onboarding, `device-gate` for replacing compact-phone workspaces with device guidance, and `site-shell` for the shared header and footer of public product sites;
 - forms: `field`, `label`, `input`, `textarea`, `search-field` for the text that narrows a list, and `code-field` for a short numeric code such as an email verification;
 - selection: `checkbox`, `radio-group`, `switch`, `toggle-group`, `select`, `combobox`, `date-picker`, `time-picker`, `calendar`, `tabs`, and `choice-card`;
-- data display: `table`, `data-table`, `avatar`, `badge`, `card`, `chart`, `bar-list`, `skeleton`, and `empty`;
+- data display: `text`, `text-link`, `quote`, `table`, `data-table`, `avatar`, `person-chip`, `badge`, `card`, `chart`, `bar-list`, `mini-bars`, `icon-tile`, `skeleton`, and `empty`;
 - signature: `accent-block`, `stat-strip`, `tick-ring`, `pulse-mark`, `animated-brand-lockup`, and the assistant's `assistant-mark`, `assistant-card` and `assistant-line`;
 - overlays: `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`, and the `CommandDialog` composition from `command`;
 - feedback: `progress`, `alert`, `sonner`, and `spinner`;

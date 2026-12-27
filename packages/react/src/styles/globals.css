@@ -321,6 +321,27 @@
     box-shadow: inset 3px 0 0 var(--primary);
   }
 
+  /* A card whose title opens it. The link covers the card, so the card is what
+     answers to the pointer and what wears the ring. */
+  [data-slot="card"]:has([data-slot="text-link"][data-cover]) {
+    position: relative;
+    transition: border-color var(--afo-motion-feedback-duration) var(--afo-motion-feedback-easing);
+  }
+
+  [data-slot="card"]:has([data-slot="text-link"][data-cover]):hover {
+    border-color: var(--afo-color-border-strong);
+  }
+
+  [data-slot="card"]:has([data-slot="text-link"][data-cover]:focus-visible) {
+    box-shadow:
+      0 0 0 2px var(--afo-color-neutral-chalk),
+      0 0 0 4px var(--afo-color-ink-void);
+  }
+
+  [data-slot="text-link"][data-cover]:focus-visible {
+    box-shadow: none;
+  }
+
   :where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]) {
     background: var(--afo-color-background-surface-subtle);
   }
@@ -686,6 +707,7 @@
   }
 
   :where([data-slot]):focus-visible,
+  [data-slot="card"]:has([data-slot="text-link"][data-cover]:focus-visible),
   [data-slot="chart-plot"]:has(.recharts-surface:focus-visible) {
     outline: 2px solid CanvasText;
     outline-offset: 2px;

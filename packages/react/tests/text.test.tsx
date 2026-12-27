@@ -162,4 +162,22 @@ describe("Text", () => {
 
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("replaces the role's weight and sets figures of one width when asked", () => {
+    render(
+      <>
+        <Text as="span">Plain</Text>
+        <Text as="span" weight="semibold" tabular>
+          Named
+        </Text>
+      </>,
+    );
+
+    expect(screen.getByText("Plain")).toHaveClass("font-(--afo-typography-body-font-weight)");
+    const named = screen.getByText("Named");
+    expect(named).toHaveClass("font-(--afo-font-weight-semibold)", "tabular-nums");
+    expect(named).not.toHaveClass("font-(--afo-typography-body-font-weight)");
+    // The family belongs to the role, whatever the weight.
+    expect(named).toHaveClass("font-(family-name:--afo-typography-body-font-family)");
+  });
 });

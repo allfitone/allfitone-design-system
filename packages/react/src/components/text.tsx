@@ -42,6 +42,8 @@ type TextColor =
 
 type TextAlign = "start" | "center" | "end"
 
+type TextWeight = "regular" | "medium" | "semibold" | "bold"
+
 /** Elements that carry text and take no attributes of their own. */
 type TextElement =
   | "p"
@@ -115,6 +117,13 @@ const alignClasses: Record<TextAlign, string> = {
   end: "text-end",
 }
 
+const weightClasses: Record<TextWeight, string> = {
+  regular: "font-(--afo-font-weight-regular)",
+  medium: "font-(--afo-font-weight-medium)",
+  semibold: "font-(--afo-font-weight-semibold)",
+  bold: "font-(--afo-font-weight-bold)",
+}
+
 type TextProps = Omit<React.HTMLAttributes<HTMLElement>, "role" | "color"> & {
   ref?: React.Ref<HTMLElement>
   as?: TextElement
@@ -123,6 +132,13 @@ type TextProps = Omit<React.HTMLAttributes<HTMLElement>, "role" | "color"> & {
   color?: TextColor
   align?: TextAlign
   uppercase?: boolean
+  /**
+   * Replaces the role's weight, for the one text that names its row or block:
+   * a client's name in a list, the amount in a line of prose.
+   */
+  weight?: TextWeight
+  /** Figures of one width, for numbers read down a column or changing in place. */
+  tabular?: boolean
   /**
    * Replaces the role's letter spacing, as an `em` ratio, for this text only.
    * Big display numerals touch at the role's tight tracking; `0.01` opens them.
@@ -137,6 +153,8 @@ function Text({
   color = "primary",
   align,
   uppercase = false,
+  weight,
+  tabular = false,
   tracking,
   className,
   style,
@@ -156,6 +174,8 @@ function Text({
       colorClasses[color],
       align && alignClasses[align],
       uppercase && "uppercase",
+      weight && weightClasses[weight],
+      tabular && "tabular-nums",
       className
     ),
     style: tracking === undefined ? style : { ...style, letterSpacing: `${tracking}em` },
@@ -164,4 +184,4 @@ function Text({
 }
 
 export { Text }
-export type { TextAlign, TextColor, TextElement, TextProps, TextRole, TextSize }
+export type { TextAlign, TextColor, TextElement, TextProps, TextRole, TextSize, TextWeight }

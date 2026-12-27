@@ -59,11 +59,11 @@ The package root remains metadata-only. There is no component barrel because exp
 | Category | Components |
 | --- | --- |
 | Actions | Button, IconButton |
-| Navigation | Breadcrumb, NavigationMenu, DropdownMenu, Pagination, Drawer, Sidebar, WorkspaceShell, Command |
+| Navigation | Breadcrumb, NavTabs, NavigationMenu, DropdownMenu, Pagination, Drawer, Sidebar, WorkspaceShell, Command |
 | Entry | AccessShell, DeviceGate, SiteShell |
 | Forms | Field, Label, Input, Textarea, SearchField, CodeField |
 | Selection | Checkbox, RadioGroup, Switch, ToggleGroup, Select, Combobox, DatePicker, TimePicker, Calendar, Tabs |
-| Data display | Text, Table, DataTable, Avatar, Badge, Card, AreaChart, BarChart, BarList, Skeleton, Empty |
+| Data display | Text, TextLink, Quote, Table, DataTable, Avatar, PersonChip, Badge, Card, AreaChart, BarChart, BarList, MiniBars, IconTile, Skeleton, Empty |
 | Signature | AccentBlock, StatStrip, TickRing, PulseMark, AnimatedBrandLockup, AssistantMark, AssistantCard, AssistantLine |
 | Overlays | Dialog, AlertDialog, Sheet, Popover, Tooltip, CommandDialog |
 | Feedback | Progress, Alert, Sonner/Toast, Spinner |
@@ -77,7 +77,7 @@ The package root remains metadata-only. There is no component barrel because exp
 - `SiteShell` is the public chrome of product sites such as space.allfit.one and studio.allfit.one: `SiteHeader` and `SiteFooter` with their parts. It owns no surface; every colour is a semantic token, so the same header reads as Space under `data-afo-theme="dark"` and as Studio under `data-afo-theme="light"`. Products pass their own `ProductLockup`, section links, language routes and action. `SiteHeaderNav` hides below `60rem`, where the page itself is the menu. Links accept `render` so a framework router owns navigation. `SiteContainer` is the content column every region lines up with (`min(81rem, 100% - 2 × clamp(1.25rem, 5vw, 4.5rem))`). Set `--afo-site-surface` when the page sits on a surface other than `--background`, so the scrolled header blurs over the same colour.
 - `DeviceGate` replaces a product workspace with plain device guidance on compact phones. Compose one `DeviceGateFallback` and one `DeviceGateContent`; `DeviceGateMain` owns the accessible name, the only visible `main`, and the `h1` while compact. Compose product-owned recovery controls inside `DeviceGateActions`; it arranges actions responsively without owning clipboard, email, QR, or navigation behavior. The CSS contract blocks widths below `600px` and coarse-pointer landscape viewports below `600px` high, while preserving tablet access without user-agent detection or client hydration.
 - Links that look like buttons apply `buttonVariants` to an anchor or framework `Link`. They do not render through Base UI Button. Control variants suppress the user-agent link underline themselves, so a navigating action and a submitting action read identically; the `link` variant keeps its underline on hover, because there the underline is the affordance. The list `buttonVariants` returns needs no merge: no variant or size restates a property the base already set, so the anchor shows the same border, shadow, height, and icon size as the Button of that variant and size. Keep it that way when adding a variant, since two classes for one property leave the winner to the stylesheet's order.
-- `Text` sets every line of copy from two choices, as on React Native: a `role` (`display`, `heading`, `body`, `label`, `eyebrow`, `control`, `data`, `poster`) that carries family, weight, line height, and tracking, and a `size` from the type scale. `as` picks the element and defaults to `p`; the typographic `role` replaces the ARIA attribute of the same name, so a line that needs an ARIA role takes a semantic element instead. `color` accepts the text colours only, and `align`, `uppercase`, and `tracking` cover the rest. The margin is cleared: spacing belongs to the layout around the text.
+- `Text` sets every line of copy from two choices, as on React Native: a `role` (`display`, `heading`, `body`, `label`, `eyebrow`, `control`, `data`, `poster`) that carries family, weight, line height, and tracking, and a `size` from the type scale. `as` picks the element and defaults to `p`; the typographic `role` replaces the ARIA attribute of the same name, so a line that needs an ARIA role takes a semantic element instead. `color` accepts the text colours only, and `align`, `uppercase`, and `tracking` cover the rest. `weight` replaces the role's weight for the one text that names its row or block, and `tabular` sets figures of one width. The margin is cleared: spacing belongs to the layout around the text.
 - `CodeField` is the web counterpart of the React Native component for a short numeric code. One real input covers boxes drawn beneath it and hidden from assistive technology, so paste, `autocomplete="one-time-code"` and the accessible name behave as on any field; six inputs would break all three. `label` is the accessible name and is never drawn. Only digits survive, never more than `length` (6 by default). The boxes wear the `Input` surface, boundary and radius; a filled box takes the accent boundary, the box that receives the next digit takes the focus boundary while the field has keyboard focus, and `error` marks every box and is tied to the input as its description.
 - `SearchField` replaces `Input type="search"`. The browser's clear mark cannot be styled and is missing in Firefox, so the field hides it and offers a named 44 px button that empties the text and returns focus. It keeps the native search role, the phone's search keyboard and Escape. It is controlled and filters nothing itself; use `Combobox` when the text chooses from a predefined list, and `Command` for a palette.
 - `styles.css` declares `color-scheme` with each theme, so the parts a browser still draws, such as scrollbars, are the ones for that surface. A section that sets `data-afo-theme` carries its own.
@@ -216,6 +216,24 @@ The package root remains metadata-only. There is no component barrel because exp
   assistive technology, so it needs no table view. Rows keep the order given,
   a zero keeps its row and draws nothing, and `max` fixes the scale when the
   largest value should not fill the row.
+- `TextLink` is the link inside text; `Button variant="link"` is a button that
+  looks quiet and brings a button's height. `tone="inherit"` keeps the ink and
+  weight of the word it opens, `underline="hover"` is for places where position
+  already says it opens, and `standalone` gives a link on its own line the
+  44 px target. `cover` stretches it over the `Card` it titles, which then wears
+  the focus ring. `TextLinkButton` is the same word when it acts instead of
+  navigating.
+- `NavTabs` is the strip of pages one thing has. It looks like `Tabs` and is a
+  named landmark of links; the open page takes `aria-current`. Use `Tabs` when
+  the choice swaps a panel on the same page.
+- `PersonChip` names a person inside something else and opens their page when it
+  is rendered as a link. Without `initials` it has no avatar. `PersonChipMore`
+  says how many are left out.
+- `MiniBars` and `IconTile` are decoration and hidden from assistive technology:
+  the figure or the sentence beside them says everything. In `MiniBars` a `null`
+  is a missing period, and it is drawn fainter than a low one.
+- `Quote` is a native `blockquote` for words that belong to somebody else. It
+  sets no type: what it holds is `Text`.
 - `IconButton` requires `aria-label` in TypeScript.
 - `TickRing` requires `aria-label` in TypeScript because its `meter` value must always have a name.
 - `AnimatedBrandLockup` stays on its explicit component subpath so the Motion runtime is loaded only by consumers that opt into brand animation. Change `replayKey` to replay it.

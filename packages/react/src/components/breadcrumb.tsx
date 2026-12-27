@@ -49,7 +49,7 @@ function BreadcrumbLink({
     props: mergeProps<"a">(
       {
         className: cn(
-          "inline-flex min-h-11 items-center rounded-md px-2 font-medium transition-colors hover:bg-muted hover:text-foreground",
+          "inline-flex min-h-11 items-center rounded-md px-2 font-medium text-inherit no-underline transition-colors hover:bg-muted hover:text-foreground",
           className
         ),
       },
