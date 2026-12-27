@@ -37,6 +37,7 @@ import { AssistantCard, AssistantCardActions, AssistantCardContent, AssistantCar
 import { AssistantLine } from "@allfitone/react/components/assistant-line";
 import { AssistantMark } from "@allfitone/react/components/assistant-mark";
 import { PulseMark } from "@allfitone/react/components/pulse-mark";
+import { SearchField } from "@allfitone/react/components/search-field";
 import { RadioGroup, RadioGroupItem } from "@allfitone/react/components/radio-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@allfitone/react/components/select";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@allfitone/react/components/sheet";
@@ -1107,6 +1108,16 @@ function CodeFieldSpecimen() {
   );
 }
 
+function SearchFieldSpecimen() {
+  const [query, setQuery] = useState("Camila");
+  return (
+    <div className="demo-stack">
+      <SearchField aria-label="Search members" placeholder="Search by name" clearLabel="Clear search" value={query} onValueChange={setQuery} />
+      <SearchField aria-label="Disabled search" placeholder="Search by name" clearLabel="Clear search" value="" onValueChange={() => undefined} disabled />
+    </div>
+  );
+}
+
 function TextSpecimen() {
   return (
     <div className="text-specimen">
@@ -1691,6 +1702,10 @@ export function ComponentCatalog({
 
           <ComponentSection id="code-field" measure="form">
             <CodeFieldSpecimen />
+          </ComponentSection>
+
+          <ComponentSection id="search-field" measure="form">
+            <SearchFieldSpecimen />
           </ComponentSection>
 
           <ComponentSection id="field" measure="form">

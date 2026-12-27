@@ -161,6 +161,17 @@
 }
 
 /*
+ * Which surface the browser draws its own parts for: scrollbars, the arrows of a
+ * number, the icon of a native date. Without it every theme gets the parts of a
+ * white page, so the dark one had a white scrollbar and a black calendar icon.
+ * The light theme says its own below.
+ */
+:root,
+[data-afo-theme="dark"] {
+  color-scheme: dark;
+}
+
+/*
  * What the light theme changes on top of its tokens.
  *
  * The signal cannot carry an action here: cyan on white is under 1.5:1, so a
@@ -173,6 +184,7 @@
  * around a white button is the same signal spent on a hover.
  */
 [data-afo-theme="light"] {
+  color-scheme: light;
   --primary: var(--afo-color-brand-turquoise-ink);
   --primary-foreground: var(--afo-color-neutral-white);
   --sidebar-primary: var(--afo-color-brand-turquoise-ink);
@@ -327,6 +339,44 @@
     background: var(--afo-danger-soft);
   }
 
+  /*
+   * A field the browser filled in keeps the look of one filled in by hand. The
+   * browser paints it pale blue with its own text colour, and marks both
+   * important, so no `background` or `color` reaches it: an inset shadow covers
+   * the fill and the text fill outranks the text. The fill follows the field's
+   * own states above, and the focus ring is restated because it is a shadow too.
+   */
+  :where([data-slot="input"], [data-slot="textarea"]):autofill {
+    --afo-autofill-surface: var(--afo-color-background-surface-subtle);
+    --afo-autofill-tint: transparent;
+    -webkit-text-fill-color: var(--foreground);
+    caret-color: var(--foreground);
+    box-shadow:
+      inset 0 0 0 100vmax var(--afo-autofill-tint),
+      inset 0 0 0 100vmax var(--afo-autofill-surface);
+  }
+
+  :where([data-slot="input"], [data-slot="textarea"]):autofill:is(:hover, :focus-visible) {
+    --afo-autofill-surface: var(--card);
+  }
+
+  :where([data-slot="input"], [data-slot="textarea"]):disabled:autofill {
+    -webkit-text-fill-color: var(--muted-foreground);
+  }
+
+  :where([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"]:autofill {
+    --afo-autofill-surface: var(--card);
+    --afo-autofill-tint: var(--afo-danger-soft);
+  }
+
+  :where([data-slot="input"], [data-slot="textarea"]):autofill:focus-visible {
+    box-shadow:
+      inset 0 0 0 100vmax var(--afo-autofill-tint),
+      inset 0 0 0 100vmax var(--afo-autofill-surface),
+      0 0 0 2px var(--afo-color-neutral-chalk),
+      0 0 0 4px var(--afo-color-ink-void);
+  }
+
   /* Glass material — reserved for floating chrome: overlays, popovers and floating bars. */
   :where([data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"], [data-slot="dropdown-menu-sub-content"], [data-slot="tooltip-content"]) {
     border: 1px solid var(--afo-material-glass-border);
@@ -375,6 +425,15 @@
      framed all six boxes. The active box's boundary is the focus indicator. */
   [data-slot="code-field-input"]:focus-visible {
     box-shadow: none;
+  }
+
+  /* A code filled in from a message would paint that same fill, and its digits,
+     over the boxes. The input is already invisible, so nothing is lost; under
+     forced colours it carries the focus outline, and stays. */
+  @media not (forced-colors: active) {
+    [data-slot="code-field-input"]:autofill {
+      opacity: 0;
+    }
   }
 
   /* The boxes are not the input's siblings, so a `peer-` variant never reached

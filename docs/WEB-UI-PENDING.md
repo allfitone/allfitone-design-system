@@ -10,7 +10,7 @@ The following areas already have a canonical implementation:
 
 - actions: Button and IconButton;
 - navigation: Breadcrumb, NavigationMenu, DropdownMenu, Pagination, Drawer, Sidebar, WorkspaceShell, and Command;
-- forms: Field, Label, Input, and Textarea;
+- forms: Field, Label, Input, Textarea, and SearchField;
 - selection: Checkbox, RadioGroup, Switch, ToggleGroup, Select, Combobox, DatePicker, Calendar, and Tabs;
 - data display: Table, DataTable, Avatar, Badge, Card, Skeleton, and Empty;
 - signature: AccentBlock, StatStrip, TickRing, and PulseMark;
@@ -23,7 +23,7 @@ Navigation is ready as a reusable foundation. Product repositories still need to
 ## Priority 1 — complete common product workflows
 
 - Accordion for dense detail and filter surfaces; it should compose the existing Collapsible behavior.
-- SearchField with clear action, loading, results count, and native search semantics.
+- SearchField loading and results count; the clear action and the native search semantics are in place.
 - NumberField with step controls, boundaries, units, and locale-aware input behavior.
 - Slider for bounded numeric selection, including range and keyboard increments.
 - FileUpload with drag-and-drop enhancement, native input fallback, progress, retry, file constraints, and errors in text.

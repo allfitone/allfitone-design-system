@@ -1326,6 +1326,91 @@ test("shows code field focus on the active box, never as a ring around the row",
   expect(await input.evaluate((element) => getComputedStyle(element).outlineStyle)).not.toBe("none");
 });
 
+test("tells the browser which surface to draw its own parts for", async ({ page }) => {
+  const scheme = (selector: string) =>
+    page.locator(selector).first().evaluate((element) => getComputedStyle(element).colorScheme);
+
+  await chooseTheme(page, "dark");
+  expect(await scheme("html")).toBe("dark");
+  await chooseTheme(page, "light");
+  expect(await scheme("html")).toBe("light");
+
+  // A section with its own theme does not take the page's.
+  await page.goto("/patterns/site-shell");
+  expect(await scheme('section[data-afo-theme="dark"]')).toBe("dark");
+  expect(await scheme('body [data-afo-theme="light"]')).toBe("light");
+});
+
+test("keeps a field's look when the browser fills it in", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "The filled-in state is forced through the Chrome protocol.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openCategory(page, "forms", "Forms");
+  const protocol = await page.context().newCDPSession(page);
+  await protocol.send("DOM.enable");
+  await protocol.send("CSS.enable");
+
+  async function fillIn(selector: string) {
+    const { root } = await protocol.send("DOM.getDocument");
+    const { nodeId } = await protocol.send("DOM.querySelector", { nodeId: root.nodeId, selector });
+    await protocol.send("CSS.forcePseudoState", {
+      nodeId,
+      forcedPseudoClasses: ["autofill", "-webkit-autofill"],
+    });
+    const field = page.locator(selector).first();
+    await expect.poll(() => field.evaluate((element) => element.matches(":autofill"))).toBe(true);
+    return field;
+  }
+
+  for (const theme of ["dark", "light"] as const) {
+    await chooseTheme(page, theme);
+    const plain = await page.locator("#standalone-label").evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { surface: style.backgroundColor, text: style.color };
+    });
+
+    const filled = await fillIn("#member-email");
+    await expect(filled).toHaveCSS("-webkit-text-fill-color", plain.text);
+    // The browser's own fill is still there, under a shadow of the field's surface.
+    await expect
+      .poll(() => filled.evaluate((element) => getComputedStyle(element).boxShadow), { message: theme })
+      .toContain(`${plain.surface} 0px 0px 0px 1`);
+  }
+
+  // Focus keeps the ring every other field has, on top of that surface.
+  const focused = page.locator("#member-email");
+  await focused.focus();
+  await expect(focused).toHaveCSS("box-shadow", /inset.*0px 0px 0px 2px.*0px 0px 0px 4px/);
+
+  const code = await fillIn('#code-field [data-slot="code-field-input"]');
+  await expect(code).toHaveCSS("opacity", "0");
+});
+
+test("empties a search from its own button and from the keyboard", async ({ page }) => {
+  await openCategory(page, "forms", "Forms");
+  const specimen = page.locator("#search-field");
+  const input = specimen.getByRole("searchbox", { name: "Search members" });
+  const clear = specimen.getByRole("button", { name: "Clear search" });
+
+  await expect(input).toHaveValue("Camila");
+  const target = await clear.boundingBox();
+  expect(target?.width).toBeGreaterThanOrEqual(44);
+  expect(target?.height).toBeGreaterThanOrEqual(44);
+  const field = await input.boundingBox();
+  expect(target!.x + target!.width).toBeLessThanOrEqual(field!.x + field!.width + 0.5);
+
+  await clear.click();
+  await expect(input).toHaveValue("");
+  await expect(input).toBeFocused();
+  await expect(clear).toHaveCount(0);
+
+  await input.fill("Laura");
+  await page.keyboard.press("Tab");
+  await expect(clear).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(input).toHaveValue("");
+  await expect(input).toBeFocused();
+});
+
 test("matches the approved component index and category composition", async ({ page }) => {
   test.skip(process.platform !== "win32", "Visual baselines are canonical on Windows.");
   await page.emulateMedia({ reducedMotion: "reduce" });
