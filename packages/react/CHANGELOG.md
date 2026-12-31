@@ -1,5 +1,11 @@
 # @allfitone/react
 
+## 0.23.0
+
+### Minor Changes
+
+- 9d6c27a: Add `SetupScene`, a first day told in a few questions beside the product's own window, and `SpotlightCard`, the one action of a page that has nothing yet. `SetupProgress` gains the `plain` variant, and `ChoiceCard` the `display` variant with `active` and `ChoiceCardGo`.
+
 ## 0.22.1
 
 ### Patch Changes
