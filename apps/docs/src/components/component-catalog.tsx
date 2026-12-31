@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-import { ProductLockup } from "@allfitone/react/brand";
+import { ProductLockup, ProductWordmark } from "@allfitone/react/brand";
 import { AccentBlock, AccentBlockLabel, AccentBlockMeta, AccentBlockTitle } from "@allfitone/react/components/accent-block";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@allfitone/react/components/alert";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@allfitone/react/components/alert-dialog";
@@ -1684,7 +1684,7 @@ export function ComponentCatalog({
           <ComponentSection id="setup-scene">
             <SetupScene view="wide">
               <SetupSceneTop>
-                <ProductLockup product="studio" surface="dark" title="Allfit Studio" />
+                <ProductWordmark product="studio" surface="dark" title="Allfit Studio" width={138} height={28} />
                 <Button variant="ghost" size="sm">Sign out</Button>
               </SetupSceneTop>
               <SetupSceneAsk as="div">
