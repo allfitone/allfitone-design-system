@@ -54,10 +54,10 @@ Available public component subpaths are:
 
 - actions: `button` and `icon-button`;
 - navigation: `breadcrumb`, `nav-tabs` for the pages one thing has, `navigation-menu`, `dropdown-menu`, `pagination`, `drawer`, `sidebar`, `workspace-shell`, `setup-shell`, and `command`;
-- entry: `access-shell` for responsive, brand-led authentication and product-entry pages, `setup-shell` for multi-step activation and onboarding, `device-gate` for replacing compact-phone workspaces with device guidance, and `site-shell` for the shared header and footer of public product sites;
+- entry: `access-shell` for responsive, brand-led authentication and product-entry pages, `setup-shell` for multi-step activation and onboarding, `setup-scene` for a first day told beside the product's own window, `device-gate` for replacing compact-phone workspaces with device guidance, and `site-shell` for the shared header and footer of public product sites;
 - forms: `field`, `label`, `input`, `textarea`, `search-field` for the text that narrows a list, and `code-field` for a short numeric code such as an email verification;
 - selection: `checkbox`, `radio-group`, `switch`, `toggle-group`, `select`, `combobox`, `date-picker`, `time-picker`, `calendar`, `tabs`, and `choice-card`;
-- data display: `text`, `text-link`, `quote`, `table`, `data-table`, `avatar`, `person-chip`, `badge`, `card`, `chart`, `bar-list`, `mini-bars`, `icon-tile`, `skeleton`, and `empty`;
+- data display: `text`, `text-link`, `quote`, `table`, `data-table`, `avatar`, `person-chip`, `badge`, `card`, `spotlight-card`, `chart`, `bar-list`, `mini-bars`, `icon-tile`, `skeleton`, and `empty`;
 - signature: `accent-block`, `stat-strip`, `tick-ring`, `pulse-mark`, `animated-brand-lockup`, and the assistant's `assistant-mark`, `assistant-card` and `assistant-line`;
 - overlays: `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`, and the `CommandDialog` composition from `command`;
 - feedback: `progress`, `alert`, `sonner`, and `spinner`;
@@ -69,7 +69,18 @@ There is no all-components barrel. Import each component from its explicit `@all
 hierarchy used by activation and setup flows. `SetupProgressStep` derives its
 completed icon and `aria-current` state from `status`; products provide only
 the index and label. Use `SetupPanelTitle as="h2"` when the panel sits below an
-existing page title.
+existing page title. `SetupProgress variant="plain"` stands over one question:
+only the current step says its name.
+
+`SetupScene` is the first day of a product: a column of questions beside the
+product's own window. `view` moves the window (`wide`, `close`, `message`,
+`open`), and `open` makes it the whole screen. The product supplies the page
+inside `SetupSceneFrame` and decides when each view starts; keep the window
+`inert` and hidden from assistive technology while it is a picture.
+`SetupSceneEcho` wraps that page and lights up the words being written.
+
+`SpotlightCard` is the one action of a page that has nothing yet. Use one per
+page, with one action, and a capture the copy already explains.
 
 `ChoiceCard` is one interactive surface, rendered as a button by default or
 through `render` for navigation. Compose its eyebrow, title, description and
