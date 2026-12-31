@@ -1427,6 +1427,81 @@ test("grows a long text box with its text instead of offering a resize corner", 
   await expect.poll(async () => (await box.boundingBox())!.height).toBe(resting!.height);
 });
 
+test("keeps links, chips and page strips legible in both themes and on a phone", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await openCategory(page, "data-display", "Data display");
+
+  for (const theme of ["dark", "light"] as const) {
+    await page.getByRole("button", { name: theme, exact: true }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-afo-theme", theme);
+    const results = await new AxeBuilder({ page })
+      .include("#text")
+      .include("#text-link")
+      .include("#quote")
+      .include("#person-chip")
+      .include("#mini-bars")
+      .include("#icon-tile")
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+      .analyze();
+    expect(results.violations).toEqual([]);
+  }
+
+  // A name that opens a page keeps the ink and weight of the text around it.
+  const name = page.locator("#text-link").getByRole("link", { name: "Laura Gómez" });
+  await expect(name).toHaveCSS("font-weight", "600");
+  await expect(name).toHaveCSS("text-decoration-line", "underline");
+  expect(await name.evaluate((link) => getComputedStyle(link).color)).toBe(
+    await name.evaluate((link) => getComputedStyle(link.parentElement!).color),
+  );
+  const alone = page.locator("#text-link").getByRole("link", { name: "See the certificate" });
+  expect((await alone.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+
+  // The title opens the whole card, and the card is what wears the ring.
+  const card = page.locator('#text-link [data-slot="card"]');
+  const title = card.getByRole("link", { name: "Push day" });
+  await card.scrollIntoViewIfNeeded();
+  const area = (await card.boundingBox())!;
+  expect(
+    await page.evaluate(
+      ([x, y]) => document.elementFromPoint(x!, y!)?.textContent,
+      [area.x + area.width - 12, area.y + area.height - 12],
+    ),
+  ).toBe("Push day");
+  await alone.focus();
+  await page.keyboard.press("Tab");
+  await expect(title).toBeFocused();
+  await expect(card).toHaveCSS("box-shadow", /0px 0px 0px 2px.*0px 0px 0px 4px/);
+  await expect(title).toHaveCSS("box-shadow", "none");
+
+  // The last bar is now; a missing period is fainter than any measured one.
+  const bars = page.locator('#mini-bars [data-slot="mini-bars-bar"]');
+  await expect(bars.last()).toHaveCSS("opacity", "1");
+  await expect(bars.first()).toHaveCSS("opacity", "0.35");
+  await expect(bars.nth(2)).toHaveCSS("opacity", "0.15");
+
+  await page.setViewportSize({ width: 320, height: 800 });
+  for (const chip of await page.locator('#person-chip [data-slot^="person-chip"]').all()) {
+    const box = await chip.boundingBox();
+    expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  }
+
+  await openCategory(page, "navigation", "Navigation");
+  const strip = page.getByRole("navigation", { name: "Pages of Laura Gómez" });
+  const open = strip.getByRole("link", { name: "Sessions" });
+  await expect(open).toHaveAttribute("aria-current", "page");
+  const rail = (link: Element) => getComputedStyle(link, "::after").opacity;
+  expect(await open.evaluate(rail)).toBe("1");
+  expect(await strip.getByRole("link", { name: "Card" }).evaluate(rail)).toBe("0");
+  // Six pages do not fit on one row at this width: they wrap, and none is cut.
+  expect((await strip.boundingBox())!.height).toBeGreaterThan(88);
+  expect(await strip.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
+  const results = await new AxeBuilder({ page })
+    .include("#nav-tabs")
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(results.violations).toEqual([]);
+});
+
 test("matches the approved component index and category composition", async ({ page }) => {
   test.skip(process.platform !== "win32", "Visual baselines are canonical on Windows.");
   await page.emulateMedia({ reducedMotion: "reduce" });
