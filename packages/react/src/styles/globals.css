@@ -589,7 +589,481 @@
   animation: afo-assistant-thinking 0.9s linear infinite;
 }
 
+/*
+ * The setup scene: questions on the left, the product's own window running off the
+ * right edge. The window moves between views, and in `open` it is the whole screen.
+ */
+[data-slot="setup-scene"] {
+  --afo-setup-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --afo-setup-edge: max(clamp(20px, 4vw, 54px), calc((100vw - 1140px) / 2));
+  --afo-setup-ask: 420px;
+  --afo-setup-scale: 0.94;
+  --afo-setup-bar: 34px;
+  --afo-setup-shift-x: 0px;
+  --afo-setup-shift-y: 0px;
+  --afo-setup-left: calc(var(--afo-setup-edge) + var(--afo-setup-ask) + clamp(48px, 5.2vw, 100px));
+  --afo-setup-top: clamp(40px, 7vh, 72px);
+  /* Its own flow: on a phone the sheet's top margin would push the whole scene down. */
+  display: flow-root;
+  position: relative;
+  isolation: isolate;
+  height: 100svh;
+  min-height: 620px;
+  /* `clip`, not `hidden`: hidden can still be scrolled to follow the focus. */
+  overflow: clip;
+  background: var(--afo-color-ink-void);
+}
+
+[data-slot="setup-scene"] ::selection {
+  background: var(--afo-color-brand-primary);
+  color: var(--afo-color-ink-void);
+}
+
+[data-slot="setup-scene-ground"],
+[data-slot="setup-scene-grain"] {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+[data-slot="setup-scene-grain"] {
+  background-size: 220px 220px;
+  opacity: 0.5;
+}
+
+[data-slot="setup-scene-light"] {
+  position: absolute;
+  top: -60%;
+  left: -42%;
+  width: 116%;
+  height: 128%;
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--afo-color-brand-turquoise-dark) 46%, transparent), transparent 66%);
+  animation: afo-setup-drift 18s ease-in-out infinite;
+}
+
+[data-slot="setup-scene-light"]:nth-child(2) {
+  top: -28%;
+  left: 46%;
+  width: 92%;
+  height: 112%;
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--afo-color-brand-turquoise-deep) 62%, transparent), transparent 70%);
+  animation-duration: 23s;
+  animation-direction: reverse;
+}
+
+[data-slot="setup-scene-light"]:nth-child(3) {
+  top: 48%;
+  left: -6%;
+  width: 120%;
+  height: 116%;
+  background: radial-gradient(ellipse closest-side, color-mix(in srgb, var(--afo-color-brand-turquoise-deep) 40%, transparent), transparent 70%);
+  animation-duration: 15s;
+}
+
+@keyframes afo-setup-drift {
+  50% {
+    transform: translate3d(7%, 6%, 0) scale(1.08);
+  }
+}
+
+[data-slot="setup-scene-top"] {
+  position: absolute;
+  z-index: 5;
+  top: var(--afo-setup-top);
+  left: var(--afo-setup-edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: var(--afo-setup-ask);
+  min-height: 44px;
+  transition: opacity 0.4s var(--afo-setup-ease), transform 0.7s var(--afo-setup-ease);
+}
+
+/* A quiet button carries its own padding, so its words line up with the column. */
+[data-slot="setup-scene-top"] > [data-slot="button"]:last-child,
+[data-slot="setup-scene-top"] > :last-child [data-slot="button"] {
+  margin-right: -12px;
+  color: var(--afo-color-text-secondary);
+}
+
+[data-slot="setup-scene-ask"] {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--afo-setup-top) + 60px);
+  bottom: 0;
+  left: calc(var(--afo-setup-edge) - 16px);
+  box-sizing: border-box;
+  width: calc(var(--afo-setup-ask) + 32px);
+  padding: clamp(8px, 3vh, 28px) 16px 32px;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  transition: opacity 0.35s var(--afo-setup-ease), transform 0.7s var(--afo-setup-ease);
+}
+
+[data-slot="setup-scene-ask"] > [data-slot="setup-progress"] {
+  margin-bottom: 28px;
+}
+
+[data-slot="setup-scene-step"] {
+  animation: afo-setup-in 0.6s var(--afo-setup-ease) both;
+}
+
+@keyframes afo-setup-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+}
+
+[data-slot="setup-scene-title"] {
+  font-size: 62px;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--afo-color-neutral-chalk);
+}
+
+[data-slot="setup-scene-lead"] {
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+[data-slot="setup-scene-body"] {
+  display: grid;
+  gap: 12px;
+  margin-top: 34px;
+}
+
+/* A checkbox is a 44 px target around a 20 px box, so its box lines up with the column. */
+[data-slot="setup-scene-body"] [data-slot="field"][data-orientation="horizontal"] {
+  margin-left: -12px;
+}
+
+[data-slot="setup-scene-actions"] {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+[data-setup-scene-submit] {
+  width: 100%;
+  min-height: 56px;
+  padding: 6px 6px 6px 24px;
+  justify-content: space-between;
+  border-radius: var(--afo-radius-full);
+}
+
+[data-setup-scene-submit] > span:first-child {
+  flex: 1;
+  padding-left: 38px;
+}
+
+[data-slot="setup-scene-submit-icon"] {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  transition: transform 0.3s var(--afo-setup-ease);
+}
+
+[data-setup-scene-submit]:hover [data-slot="setup-scene-submit-icon"] {
+  transform: translate(3px, -1px) scale(1.06);
+}
+
+::highlight(afo-setup-echo) {
+  color: var(--afo-color-brand-primary);
+}
+
+[data-slot="setup-scene-window"] {
+  position: absolute;
+  z-index: 2;
+  top: var(--afo-setup-top);
+  left: var(--afo-setup-left);
+  box-sizing: border-box;
+  width: calc(1280px * var(--afo-setup-scale));
+  height: calc(100% - var(--afo-setup-top) + 40px);
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--afo-color-neutral-mist) 20%, transparent);
+  border-radius: 18px;
+  background: var(--afo-color-ink-void);
+  box-shadow:
+    0 50px 120px -30px color-mix(in srgb, var(--afo-color-ink-void) 90%, transparent),
+    0 0 140px -40px color-mix(in srgb, var(--afo-color-brand-primary) 26%, transparent);
+  transition:
+    top 0.95s var(--afo-setup-ease),
+    left 0.95s var(--afo-setup-ease),
+    width 0.95s var(--afo-setup-ease),
+    height 0.95s var(--afo-setup-ease),
+    border-radius 0.95s var(--afo-setup-ease),
+    filter 0.6s var(--afo-setup-ease);
+}
+
+[data-slot="setup-scene-window-bar"] {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: var(--afo-setup-bar);
+  padding: 0 12px;
+  overflow: hidden;
+  border-bottom: 1px solid color-mix(in srgb, var(--afo-color-neutral-mist) 14%, transparent);
+  transition: height 0.6s var(--afo-setup-ease), opacity 0.3s;
+}
+
+[data-slot="setup-scene-window-bar"] > i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--afo-color-neutral-graphite);
+}
+
+[data-slot="setup-scene-window-bar"] > span {
+  margin-left: 12px;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--card);
+  color: var(--afo-color-text-secondary);
+  font-size: 11px;
+}
+
+[data-slot="setup-scene-frame"] {
+  display: block;
+  width: 1280px;
+  height: calc((100% - var(--afo-setup-bar)) / var(--afo-setup-scale));
+  border: 0;
+  color-scheme: dark;
+  transform: translate(var(--afo-setup-shift-x), var(--afo-setup-shift-y)) scale(var(--afo-setup-scale));
+  transform-origin: 0 0;
+  transition:
+    transform 0.95s var(--afo-setup-ease),
+    width 0.95s var(--afo-setup-ease),
+    height 0.95s var(--afo-setup-ease);
+}
+
+[data-slot="setup-scene-message"] {
+  position: absolute;
+  z-index: 4;
+  top: calc(var(--afo-setup-top) + 78px);
+  left: calc(var(--afo-setup-left) + clamp(24px, 4vw, 84px));
+  border-radius: 24px;
+  box-shadow: 0 60px 120px -30px var(--afo-color-ink-void);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(90px) scale(0.97);
+  transition:
+    opacity 0.5s var(--afo-setup-ease),
+    transform 0.8s var(--afo-setup-ease),
+    visibility 0s 0.8s;
+}
+
+/* The message is a 600 px page of its own; `zoom` shrinks its box with it. */
+[data-slot="setup-scene-message"] > * {
+  width: 600px;
+  zoom: 0.92;
+}
+
+@media (min-width: 901px) {
+  [data-slot="setup-scene"][data-view="close"] {
+    --afo-setup-scale: 1.08;
+  }
+}
+
+[data-slot="setup-scene"][data-view="message"] [data-slot="setup-scene-window"] {
+  filter: brightness(0.6);
+}
+
+[data-slot="setup-scene"][data-view="message"] [data-slot="setup-scene-message"] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition-delay: 0.1s, 0.1s, 0s;
+}
+
+@media (min-width: 901px) and (max-width: 1240px) {
+  [data-slot="setup-scene"] {
+    --afo-setup-ask: 380px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 800px) {
+  [data-slot="setup-scene"] {
+    --afo-setup-top: 28px;
+  }
+
+  [data-slot="setup-scene-ask"] {
+    top: calc(var(--afo-setup-top) + 50px);
+    padding-top: 6px;
+  }
+
+  [data-slot="setup-scene-ask"] > [data-slot="setup-progress"] {
+    margin-bottom: 14px;
+  }
+
+  [data-slot="setup-scene-title"] {
+    font-size: 50px;
+  }
+
+  [data-slot="setup-scene-lead"] {
+    margin-top: 12px;
+    font-size: 15px;
+  }
+
+  [data-slot="setup-scene-body"] {
+    margin-top: 20px;
+  }
+
+  [data-slot="setup-scene-body"] [data-slot="choice-card"] {
+    min-height: 92px;
+    padding-block: 14px;
+  }
+
+  [data-slot="setup-scene-message"] > * {
+    zoom: 0.74;
+  }
+
+  [data-slot="setup-scene-actions"] {
+    gap: 6px;
+    margin-top: 0;
+  }
+}
+
+/* On a phone the window stays at the top and the questions are a sheet over it. */
+@media (max-width: 900px) {
+  [data-slot="setup-scene"] {
+    --afo-setup-left: 24px;
+    --afo-setup-top: 72px;
+    --afo-setup-scale: 0.62;
+    height: auto;
+    min-height: 100svh;
+  }
+
+  [data-slot="setup-scene"][data-view="wide"] {
+    --afo-setup-scale: 0.58;
+  }
+
+  [data-slot="setup-scene"][data-view="close"] {
+    --afo-setup-scale: 0.9;
+  }
+
+  [data-slot="setup-scene"][data-view="close"] [data-slot="setup-scene-window"] {
+    --afo-setup-shift-x: var(--afo-setup-pan-x, 0px);
+    --afo-setup-shift-y: var(--afo-setup-pan-y, 0px);
+  }
+
+  [data-slot="setup-scene-top"] {
+    top: 14px;
+    right: 24px;
+    left: 24px;
+    width: auto;
+  }
+
+  [data-slot="setup-scene-ask"] {
+    position: relative;
+    top: auto;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    min-height: calc(100svh - 284px);
+    margin-top: 284px;
+    padding: 24px 24px 40px;
+    overflow: visible;
+    border-top: 1px solid color-mix(in srgb, var(--afo-color-neutral-mist) 14%, transparent);
+    border-radius: 28px 28px 0 0;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--card), var(--foreground) 4%) 0%, var(--card) 120px);
+    box-shadow: 0 -28px 48px -24px color-mix(in srgb, var(--afo-color-ink-void) 90%, transparent);
+  }
+
+  [data-slot="setup-scene-ask"] > [data-slot="setup-progress"] {
+    margin-bottom: 20px;
+  }
+
+  [data-slot="setup-scene-title"] {
+    font-size: 44px;
+  }
+
+  [data-slot="setup-scene-lead"] {
+    margin-top: 10px;
+    font-size: 16px;
+  }
+
+  [data-slot="setup-scene-body"] {
+    margin-top: 24px;
+  }
+
+  [data-slot="setup-scene-window"] {
+    z-index: 1;
+    width: calc(100vw - 48px);
+    height: 420px;
+  }
+
+  [data-slot="setup-scene-frame"] {
+    width: 1120px;
+    height: 900px;
+  }
+
+  [data-slot="setup-scene-message"] {
+    z-index: 2;
+    top: 80px;
+    right: 24px;
+    left: 24px;
+  }
+
+  [data-slot="setup-scene-message"] > * {
+    width: 100%;
+    zoom: 0.68;
+  }
+}
+
+/* The end: the questions leave and the window is the whole screen, at its own size. */
+[data-slot="setup-scene"][data-view="open"] {
+  --afo-setup-scale: 1;
+  --afo-setup-left: 0px;
+  --afo-setup-top: 0px;
+  --afo-setup-bar: 0px;
+  height: 100svh;
+}
+
+[data-slot="setup-scene"][data-view="open"] [data-slot="setup-scene-window"] {
+  position: fixed;
+  z-index: 6;
+  width: 100%;
+  height: 100%;
+  border-width: 0;
+  border-radius: 0;
+}
+
+[data-slot="setup-scene"][data-view="open"] [data-slot="setup-scene-frame"] {
+  width: 100%;
+  height: 100%;
+}
+
+[data-slot="setup-scene"][data-view="open"] [data-slot="setup-scene-window-bar"] {
+  border-width: 0;
+  opacity: 0;
+}
+
+[data-slot="setup-scene"][data-view="open"] :is([data-slot="setup-scene-ask"], [data-slot="setup-scene-top"]) {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-60px);
+}
+
+[data-slot="setup-scene"][data-view="open"] [data-slot="setup-scene-ask"] {
+  position: absolute;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  [data-slot="setup-scene-light"],
+  [data-slot="setup-scene-step"] {
+    animation: none !important;
+  }
+
   :where([data-slot]) {
     animation-duration: var(--afo-motion-reduced-duration) !important;
     transition-duration: var(--afo-motion-reduced-duration) !important;

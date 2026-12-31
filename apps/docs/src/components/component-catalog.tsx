@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
-import { ProductLockup } from "@allfitone/react/brand";
+import { ProductLockup, ProductWordmark } from "@allfitone/react/brand";
 import { AccentBlock, AccentBlockLabel, AccentBlockMeta, AccentBlockTitle } from "@allfitone/react/components/accent-block";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@allfitone/react/components/alert";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@allfitone/react/components/alert-dialog";
@@ -15,7 +15,7 @@ import { Calendar, type DateRange, type Matcher } from "@allfitone/react/compone
 import { Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@allfitone/react/components/card";
 import { AreaChart, BarChart } from "@allfitone/react/components/chart";
 import { Checkbox } from "@allfitone/react/components/checkbox";
-import { ChoiceCard, ChoiceCardAction, ChoiceCardDescription, ChoiceCardEyebrow, ChoiceCardTitle } from "@allfitone/react/components/choice-card";
+import { ChoiceCard, ChoiceCardAction, ChoiceCardDescription, ChoiceCardEyebrow, ChoiceCardGo, ChoiceCardTitle } from "@allfitone/react/components/choice-card";
 import { CodeField } from "@allfitone/react/components/code-field";
 import { Combobox, ComboboxActions, ComboboxChip, ComboboxChipRemove, ComboboxChips, ComboboxChipsInput, ComboboxClear, ComboboxCollection, ComboboxContent, ComboboxEmpty, ComboboxGroup, ComboboxInput, ComboboxInputGroup, ComboboxItem, ComboboxLabel, ComboboxList, ComboboxStatus, ComboboxTrigger, ComboboxValue } from "@allfitone/react/components/combobox";
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from "@allfitone/react/components/command";
@@ -43,8 +43,10 @@ import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrig
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@allfitone/react/components/sheet";
 import { Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarHeader, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem } from "@allfitone/react/components/sidebar";
 import { Skeleton } from "@allfitone/react/components/skeleton";
+import { SetupScene, SetupSceneAsk, SetupSceneBody, SetupSceneLead, SetupSceneStep, SetupSceneTitle, SetupSceneTop, SetupSceneWindow } from "@allfitone/react/components/setup-scene";
 import { SetupHeader, SetupMain, SetupPanel, SetupPanelActions, SetupPanelContent, SetupPanelDescription, SetupPanelEyebrow, SetupPanelIntro, SetupPanelTitle, SetupProgress, SetupProgressStep, SetupShell, SetupStage } from "@allfitone/react/components/setup-shell";
 import { toast } from "@allfitone/react/components/sonner";
+import { SpotlightCard, SpotlightCardCopy, SpotlightCardMedia, SpotlightCardTitle } from "@allfitone/react/components/spotlight-card";
 import { Spinner } from "@allfitone/react/components/spinner";
 import { StatStrip, StatStripItem } from "@allfitone/react/components/stat-strip";
 import { Switch } from "@allfitone/react/components/switch";
@@ -66,6 +68,9 @@ import {
   hasImportPath,
   type ComponentCategorySlug,
 } from "@/lib/component-catalog";
+
+/** A week of a program, drawn plainly: the product passes a capture of its own. */
+const SPOTLIGHT_PICTURE = `data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 360"><g fill="#0d1b22" stroke="#33464e"><rect x="24" y="24" width="140" height="132" rx="14"/><rect x="180" y="24" width="140" height="132" rx="14"/><rect x="336" y="24" width="140" height="132" rx="14"/><rect x="492" y="24" width="140" height="132" rx="14"/><rect x="24" y="172" width="140" height="132" rx="14"/><rect x="180" y="172" width="140" height="132" rx="14"/></g></svg>')}`;
 
 type ComponentSectionProps = {
   id: string;
@@ -1676,6 +1681,39 @@ export function ComponentCatalog({
             </SetupShell>
           </ComponentSection>
 
+          <ComponentSection id="setup-scene">
+            <SetupScene view="wide">
+              <SetupSceneTop>
+                <ProductWordmark product="studio" surface="dark" title="Allfit Studio" width={138} height={28} />
+                <Button variant="ghost" size="sm">Sign out</Button>
+              </SetupSceneTop>
+              <SetupSceneAsk as="div">
+                <SetupProgress variant="plain" aria-label="Steps">
+                  <SetupProgressStep status="current" index={1} label="Your work" />
+                  <SetupProgressStep status="pending" index={2} label="Name" />
+                  <SetupProgressStep status="pending" index={3} label="Invitation" />
+                </SetupProgress>
+                <SetupSceneStep>
+                  <SetupSceneTitle as="h3">How do you work?</SetupSceneTitle>
+                  <SetupSceneLead>Your space starts from this answer.</SetupSceneLead>
+                  <SetupSceneBody>
+                    <ChoiceCard variant="display" active>
+                      <ChoiceCardTitle>On my own</ChoiceCardTitle>
+                      <ChoiceCardDescription>You train your own clients.</ChoiceCardDescription>
+                      <ChoiceCardGo />
+                    </ChoiceCard>
+                    <ChoiceCard variant="display">
+                      <ChoiceCardTitle>With a team</ChoiceCardTitle>
+                      <ChoiceCardDescription>Several coaches in one place.</ChoiceCardDescription>
+                      <ChoiceCardGo />
+                    </ChoiceCard>
+                  </SetupSceneBody>
+                </SetupSceneStep>
+              </SetupSceneAsk>
+              <SetupSceneWindow address="studio.allfit.one" aria-hidden="true" />
+            </SetupScene>
+          </ComponentSection>
+
           <ComponentSection id="command">
             <CommandSpecimen />
           </ComponentSection>
@@ -1796,6 +1834,16 @@ export function ComponentCatalog({
           <ComponentSection id="avatar"><AvatarSpecimen /></ComponentSection>
           <ComponentSection id="badge"><div className="demo-row"><Badge>Active</Badge><Badge variant="code">ACT</Badge><Badge variant="success">Synced</Badge><Badge variant="warning">Review needed</Badge><Badge variant="info">New activity</Badge><Badge variant="destructive">Access blocked</Badge></div></ComponentSection>
           <ComponentSection id="card" measure="card"><Card data-state="active"><CardHeader><CardTitle>Strength cycle</CardTitle><CardDescription>4-week program · week 2</CardDescription><CardAction><Badge>Active</Badge></CardAction></CardHeader><CardContent><strong className="metric-value">18,420 kg</strong><p className="metric-caption">Volume completed this week</p></CardContent><CardFooter><Button size="sm" variant="ghost">Open program</Button></CardFooter></Card></ComponentSection>
+          <ComponentSection id="spotlight-card">
+            <SpotlightCard aria-labelledby="spotlight-card-title">
+              <SpotlightCardCopy>
+                <SpotlightCardTitle id="spotlight-card-title" as="h3">Build one session. Use it in every program.</SpotlightCardTitle>
+                <Text color="secondary">Saved as a template in the library, ready for each week.</Text>
+                <Button size="lg">Create a template</Button>
+              </SpotlightCardCopy>
+              <SpotlightCardMedia src={SPOTLIGHT_PICTURE} />
+            </SpotlightCard>
+          </ComponentSection>
           <ComponentSection id="chart"><ChartSpecimen /></ComponentSection>
           <ComponentSection id="bar-list"><BarListSpecimen /></ComponentSection>
           <ComponentSection id="skeleton" measure="card"><div className="skeleton-stack"><Skeleton className="skeleton-avatar" /><div><Skeleton className="skeleton-line skeleton-line--strong" /><Skeleton className="skeleton-line" /></div></div></ComponentSection>

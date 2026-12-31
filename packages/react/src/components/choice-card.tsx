@@ -15,6 +15,10 @@ const choiceCardVariants = cva(
       variant: {
         default: "bg-card",
         muted: "bg-muted",
+        // One of the two or three answers to a question that fills the screen: a
+        // display title, its line, and the way on at the right.
+        display:
+          "min-h-[5.75rem] grid grid-cols-[1fr_auto] items-center content-center gap-x-4 gap-y-1.5 rounded-[1.25rem] py-3.5 pr-5 pl-6 sm:min-h-29 sm:py-5 data-active:border-[color-mix(in_srgb,var(--primary)_55%,transparent)] data-active:bg-[linear-gradient(120deg,color-mix(in_srgb,var(--primary)_20%,var(--card)),color-mix(in_srgb,var(--primary)_6%,var(--card)))]",
       },
     },
     defaultVariants: {
@@ -25,11 +29,15 @@ const choiceCardVariants = cva(
 
 type ChoiceCardProps = useRender.ComponentProps<"button"> &
   React.ComponentProps<"button"> &
-  VariantProps<typeof choiceCardVariants>;
+  VariantProps<typeof choiceCardVariants> & {
+    /** The one being pointed at or chosen. Drawn in the `display` variant only. */
+    active?: boolean;
+  };
 
 function ChoiceCard({
   className,
   variant = "default",
+  active = false,
   render,
   type = "button",
   ...props
@@ -47,6 +55,7 @@ function ChoiceCard({
     state: {
       slot: "choice-card",
       variant,
+      active,
     },
   });
 }
@@ -74,7 +83,11 @@ function ChoiceCardTitle({
   return (
     <strong
       data-slot="choice-card-title"
-      className={cn("text-xl leading-tight font-bold", className)}
+      className={cn(
+        "text-xl leading-tight font-bold",
+        "group-data-[variant=display]/choice:font-display group-data-[variant=display]/choice:text-3xl group-data-[variant=display]/choice:leading-none group-data-[variant=display]/choice:font-semibold group-data-[variant=display]/choice:tracking-[-0.01em] group-data-[variant=display]/choice:uppercase group-data-active/choice:text-[var(--afo-color-text-accent)]",
+        className
+      )}
       {...props}
     />
   );
@@ -87,7 +100,10 @@ function ChoiceCardDescription({
   return (
     <span
       data-slot="choice-card-description"
-      className={cn("text-sm leading-relaxed text-muted-foreground", className)}
+      className={cn(
+        "text-sm leading-relaxed text-muted-foreground group-data-[variant=display]/choice:row-start-2",
+        className
+      )}
       {...props}
     />
   );
@@ -113,11 +129,32 @@ function ChoiceCardAction({
   );
 }
 
+/** The arrow at the right of a `display` choice. Decorative: the card is the button. */
+function ChoiceCardGo({
+  className,
+  ...props
+}: Omit<React.ComponentProps<"span">, "children">) {
+  return (
+    <span
+      data-slot="choice-card-go"
+      aria-hidden="true"
+      className={cn(
+        "col-start-2 row-span-2 row-start-1 grid size-11 place-items-center rounded-full bg-[color-mix(in_srgb,var(--foreground)_6%,transparent)] text-muted-foreground transition-[color,background-color] duration-[var(--afo-motion-feedback-duration)] ease-[var(--afo-motion-feedback-easing)] group-data-active/choice:bg-primary group-data-active/choice:text-primary-foreground [&_svg]:size-5",
+        className
+      )}
+      {...props}
+    >
+      <ForwardIcon decorative />
+    </span>
+  );
+}
+
 export {
   ChoiceCard,
   ChoiceCardAction,
   ChoiceCardDescription,
   ChoiceCardEyebrow,
+  ChoiceCardGo,
   ChoiceCardTitle,
   choiceCardVariants,
 };
