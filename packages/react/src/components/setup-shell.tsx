@@ -71,12 +71,23 @@ function SetupStage({ className, ...props }: React.ComponentProps<"section">) {
   );
 }
 
-function SetupProgress({ className, ...props }: React.ComponentProps<"ol">) {
+/**
+ * `bar` runs across the page under its header. `plain` stands over one question: it
+ * has no rules, and only the current step says its name, so four fit in a column.
+ */
+function SetupProgress({
+  className,
+  variant = "bar",
+  ...props
+}: React.ComponentProps<"ol"> & { variant?: "bar" | "plain" }) {
   return (
     <ol
       data-slot="setup-progress"
+      data-variant={variant}
       className={cn(
-        "m-0 flex list-none items-center gap-2 border-y border-border p-0 py-3 sm:gap-4",
+        "group/progress m-0 flex list-none items-center p-0",
+        variant === "bar" && "gap-2 border-y border-border py-3 sm:gap-4",
+        variant === "plain" && "gap-3",
         className
       )}
       {...props}
@@ -111,6 +122,7 @@ function SetupProgressStep({
         // edge. Sized to its content, the slack goes to the connectors instead.
         "group flex min-w-0 flex-1 items-center gap-2 text-muted-foreground after:ml-auto after:hidden after:h-px after:min-w-4 after:flex-1 after:bg-border after:content-[''] last:flex-none last:after:hidden sm:after:block",
         "data-[status=current]:text-foreground data-[status=complete]:text-foreground",
+        "group-data-[variant=plain]/progress:flex-auto group-data-[variant=plain]/progress:last:flex-none group-data-[variant=plain]/progress:gap-3 group-data-[variant=plain]/progress:after:ml-0 group-data-[variant=plain]/progress:after:block group-data-[variant=plain]/progress:after:min-w-3 group-data-[variant=plain]/progress:last:after:hidden",
         className
       )}
       {...props}
@@ -129,7 +141,13 @@ function SetupProgressStep({
           and three steps split a 390px phone: about 90px of label each once the
           32px index and the gap are gone, which rendered "IDENTIDAD" as
           "IDENTID…". Wrapping costs a line; truncating costs the word. */}
-      <span className="text-xs font-extrabold tracking-[var(--afo-letter-spacing-utility)] uppercase sm:truncate">
+      <span
+        className={cn(
+          "text-xs font-extrabold tracking-[var(--afo-letter-spacing-utility)] uppercase sm:truncate",
+          "group-data-[variant=plain]/progress:overflow-visible group-data-[variant=plain]/progress:whitespace-nowrap",
+          status !== "current" && "group-data-[variant=plain]/progress:sr-only"
+        )}
+      >
         {label}
       </span>
     </li>
