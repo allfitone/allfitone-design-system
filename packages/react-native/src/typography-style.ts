@@ -10,6 +10,7 @@
  * - `letterSpacing` is an `em` ratio in the tokens; React Native wants absolute.
  * - `data` promises tabular figures and nothing was setting them.
  * - an italic role leans past its box, and React Native clips what passes it.
+ * - so does the tail of a «g» under a line shorter than its face.
  */
 
 import type { TextStyle } from "react-native";
@@ -23,12 +24,38 @@ export type TextSizeName = keyof typeof typography.size;
 const ITALIC_OVERHANG = 0.12;
 
 /**
+ * The condensed face, as shares of the font size: what its own line takes above and below
+ * the baseline, and how far under it the deepest letter reaches. Read from the font files.
+ */
+const CONDENSED_FACE = { ascent: 1, descent: 0.2, deepestTail: 0.21 } as const;
+
+/** How much of a «g» falls under a line this tall, as a share of the font size. */
+function tailUnderLine(lineHeight: number): number {
+  const { ascent, descent, deepestTail } = CONDENSED_FACE;
+  // A line shorter than the face loses half the difference at each end.
+  const roomUnderBaseline = descent - (ascent + descent - lineHeight) / 2;
+  return Math.max(0, deepestTail - roomUnderBaseline);
+}
+
+/**
+ * Up to a whole pixel of the phone. Android clips a text at the foot of its line, and not
+ * of its padding, unless its line and its paddings add up to its height exactly.
+ */
+function toWholePixels(points: number, pixelRatio: number): number {
+  return Math.ceil(points * pixelRatio) / pixelRatio;
+}
+
+/**
  * `tracking` opens a role's letter spacing for one use, as an `em` ratio that
  * replaces the token's. Left out, the role keeps its own: every product sees the
  * same type unless one of them asks, at the call site, for something else.
  */
 export interface TextStyleOptions {
   readonly tracking?: number | undefined;
+  /** The person's text size, 1 when left out: it grows the letters but not a padding. */
+  readonly fontScale?: number | undefined;
+  /** Pixels per point of the phone, 1 when left out. */
+  readonly pixelRatio?: number | undefined;
 }
 
 export function resolveTextStyle(
@@ -36,9 +63,19 @@ export function resolveTextStyle(
   size: TextSizeName,
   options: TextStyleOptions = {},
 ): TextStyle {
+  const { fontScale = 1, pixelRatio = 1 } = options;
   const definition = typographyRole[role];
   const fontSize = typography.size[size];
   const lineHeight = fontSize * typography.lineHeight[definition.lineHeight];
+  const tail =
+    definition.family === "display"
+      ? toWholePixels(
+          Math.ceil(
+            fontSize * tailUnderLine(typography.lineHeight[definition.lineHeight]) * fontScale,
+          ),
+          pixelRatio,
+        )
+      : 0;
 
   return {
     fontFamily: getNativeFontFamily(role),
@@ -61,7 +98,10 @@ export function resolveTextStyle(
     //
     // Padding the deficit gives the first ascender room without loosening the
     // spacing between lines, so the intended rhythm survives.
-    paddingTop: Math.max(0, Math.ceil(fontSize - lineHeight)),
+    paddingTop: toWholePixels(Math.max(0, Math.ceil(fontSize - lineHeight)), pixelRatio),
+    // The same crop at the foot took the tail of a «g»: «71,0 kg» read «71,0 kq». The
+    // margin takes the room back, so a screen laid out before this one does not move.
+    ...(tail > 0 ? { paddingBottom: tail, marginBottom: -tail } : {}),
     // A leaning face overhangs its own advance and React Native clips the overhang,
     // so the last figure loses its edge. The lean is padded back on the right.
     ...("style" in definition && definition.style === "italic"

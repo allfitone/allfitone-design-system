@@ -244,6 +244,54 @@ if (resolveTextStyle("display", "4xl").paddingRight !== undefined) {
   throw new Error("An upright role must not pad for a lean it does not have.");
 }
 
+// The same crop takes the tail of a «g»: «71,0 kg» read «71,0 kq». The condensed face
+// reaches 0.21 em under its baseline, and a line shorter than the face's own 1.2 em leaves
+// less than that. The missing room is padded, and taken back so that nothing moves.
+for (const role of ["display", "heading", "data", "poster"]) {
+  for (const size of ["sm", "2xl", "6xl"]) {
+    const style = resolveTextStyle(role, size);
+    const room = style.fontSize * 0.2 - (style.fontSize * 1.2 - style.lineHeight) / 2;
+    if (!(room + style.paddingBottom >= style.fontSize * 0.21)) {
+      throw new Error(
+        `Role "${role}" at ${size} pads ${style.paddingBottom} under its line; a «g» is clipped.`
+      );
+    }
+    if (style.paddingBottom + style.marginBottom !== 0) {
+      throw new Error(
+        `Role "${role}" at ${size} must take back the room under its line, or the layout moves.`
+      );
+    }
+  }
+}
+// Android clips at the foot of the line, not of the padding, unless the paddings are whole
+// pixels: 3 points are 7.5 at 2.5, and on that phone the «g» stayed cut.
+for (const pixelRatio of [2, 2.5, 2.625, 3.5]) {
+  for (const size of ["sm", "2xl", "6xl"]) {
+    const style = resolveTextStyle("poster", size, { pixelRatio });
+    for (const edge of ["paddingTop", "paddingBottom"]) {
+      const pixels = style[edge] * pixelRatio;
+      if (Math.abs(pixels - Math.round(pixels)) > 0.0001) {
+        throw new Error(
+          `The poster role at ${size} has a ${edge} of ${pixels} pixels at ${pixelRatio}; ` +
+            "a part of a pixel makes Android clip the «g» again."
+        );
+      }
+    }
+  }
+}
+// The phone grows the letters with the person's text size, but never a padding.
+if (
+  !(
+    resolveTextStyle("poster", "2xl", { fontScale: 2 }).paddingBottom >=
+    2 * (resolveTextStyle("poster", "2xl").paddingBottom - 1)
+  )
+) {
+  throw new Error("The room under a line must grow with the person's text size.");
+}
+if (resolveTextStyle("body", "md").paddingBottom !== undefined) {
+  throw new Error("The body face has room for its tails and must not be padded.");
+}
+
 // A timer that reflows on every tick is the whole reason this role exists.
 const data = resolveTextStyle("data", "3xl");
 if (!data.fontVariant?.includes("tabular-nums")) {

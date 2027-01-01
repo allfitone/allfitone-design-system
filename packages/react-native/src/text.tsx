@@ -19,6 +19,7 @@
  */
 
 import {
+  PixelRatio,
   Text as RNText,
   type TextProps as RNTextProps,
   type StyleProp,
@@ -78,12 +79,15 @@ export function Text({
   ...props
 }: TextProps) {
   const theme = useTheme();
+  // Read, not subscribed to: a screen holds hundreds of these, and the phone redraws the
+  // app when either changes.
+  const phone = { fontScale: PixelRatio.getFontScale(), pixelRatio: PixelRatio.get() };
 
   return (
     <RNText
       {...props}
       style={[
-        resolveTextStyle(role, size, { tracking }),
+        resolveTextStyle(role, size, { tracking, ...phone }),
         { color: theme.color.text[color] },
         align ? { textAlign: align } : null,
         uppercase ? { textTransform: "uppercase" } : null,
