@@ -1,5 +1,16 @@
 # @allfitone/react-native
 
+## 0.18.0
+
+### Minor Changes
+
+- 33a765c: `IdentityCard` says who a person is, with the same drawing as the web: the brand mark with the product's label, her handle, her name and one line. The name takes one line while it stays large and otherwise breaks between the given and the family name; the card grows with the person's text size, and a screen reader meets it as one sentence.
+
+### Patch Changes
+
+- Updated dependencies [33a765c]
+  - @allfitone/tokens@0.5.0
+
 ## 0.17.1
 
 ### Patch Changes

@@ -1,5 +1,11 @@
 # @allfitone/tokens
 
+## 0.5.0
+
+### Minor Changes
+
+- 33a765c: `gradient.identity` and `gradient.identityEdge`, with their semantic roles and `--afo-gradient-identity*` variables: the ink surface of a person's card and the hairline of light around it.
+
 ## 0.4.2
 
 ### Patch Changes

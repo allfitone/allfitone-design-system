@@ -1,1 +1,1 @@
-export const designSystemVersion = "0.4.2" as const;
+export const designSystemVersion = "0.5.0" as const;
