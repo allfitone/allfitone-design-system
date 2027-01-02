@@ -39,6 +39,7 @@ import { Progress, ProgressDescription, ProgressHeader, ProgressIndicator, Progr
 import { AssistantCard, AssistantCardActions, AssistantCardContent, AssistantCardLabel, AssistantCardTitle } from "@allfitone/react/components/assistant-card";
 import { AssistantLine } from "@allfitone/react/components/assistant-line";
 import { AssistantMark } from "@allfitone/react/components/assistant-mark";
+import { IdentityCard } from "@allfitone/react/components/identity-card";
 import { PersonChip, PersonChipMore } from "@allfitone/react/components/person-chip";
 import { PulseMark } from "@allfitone/react/components/pulse-mark";
 import { Quote } from "@allfitone/react/components/quote";
@@ -2013,6 +2014,13 @@ export function ComponentCatalog({
               <AssistantLine>Te faltan 78 g de proteína.</AssistantLine>
               <AssistantLine state="rest">No tengo datos de tu sueño. Hoy no ajusto nada.</AssistantLine>
               <AssistantLine state="thinking">Revisando tu semana…</AssistantLine>
+            </div>
+          </ComponentSection>
+
+          <ComponentSection id="identity-card">
+            <div className="identity-card-demo" lang="es">
+              <IdentityCard as="h3" label="Fitness ID" name="Ana Álvarez" trailing="@anaalvarez" line="Founding Member 037" />
+              <IdentityCard as="h3" label="Fitness ID" name="María José García Márquez" trailing={<Badge variant="success">A cargo</Badge>} line="Cliente desde el 30 de diciembre de 2026" />
             </div>
           </ComponentSection>
 

@@ -1830,3 +1830,12 @@
   gap: var(--afo-space-2);
   width: 100%;
 }
+
+/* Identity card. */
+.identity-card-demo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 24rem));
+  align-items: start;
+  gap: var(--afo-space-4);
+  width: 100%;
+}

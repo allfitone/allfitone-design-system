@@ -143,6 +143,11 @@
       "react-native": "./dist/icons.js",
       "import": "./dist/icons.js"
     },
+    "./identity-card": {
+      "types": "./dist/identity-card.d.ts",
+      "react-native": "./dist/identity-card.js",
+      "import": "./dist/identity-card.js"
+    },
     "./datum-row": {
       "types": "./dist/datum-row.d.ts",
       "react-native": "./dist/datum-row.js",

@@ -22,6 +22,7 @@ Ink & Signal v2 uses calm blue-gray ink surfaces so one cyan signal can identify
 - Active navigation and Card states use a restrained three-pixel rail plus a tonal wash.
 - `PulseMark`, `TickRing`, condensed tabular numerals, and subtle dot texture carry the athletic signature without turning every container into decoration.
 - `AnimatedBrandLockup` provides the opt-in web entrance for Allfit One. It reveals the canonical logo and wordmark once; it does not use a product logo or the secondary pulse motif.
+- `IdentityCard` says who a person is, with the same drawing on the phone and on the web: the mark, her name and one line. It carries no picture, no figures and no chart, it spends no accent surface, and it stays dark on either theme.
 - Glass material is reserved for floating chrome and overlays; content cards remain solid.
 
 Visual hierarchy is intentionally quieter than the brand palette. Cyan is reserved for primary action, current selection, focus, and short semantic accents. Resting controls use neutral semantic boundaries; persistent cyan borders across every surface are not part of the system.
