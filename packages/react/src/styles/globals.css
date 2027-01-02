@@ -610,6 +610,14 @@
   animation: afo-assistant-thinking 0.9s linear infinite;
 }
 
+/* Ink with one lit corner and a hairline of light, which is the border's own ground. */
+[data-slot="identity-card"] {
+  background:
+    radial-gradient(85% 75% at 100% 0, color-mix(in srgb, var(--afo-color-brand-primary) 15%, transparent), transparent) padding-box,
+    var(--afo-gradient-identity) padding-box,
+    var(--afo-gradient-identity-edge) border-box;
+}
+
 /*
  * The setup scene: questions on the left, the product's own window running off the
  * right edge. The window moves between views, and in `open` it is the whole screen.

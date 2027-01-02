@@ -58,7 +58,7 @@ Available public component subpaths are:
 - forms: `field`, `label`, `input`, `textarea`, `search-field` for the text that narrows a list, and `code-field` for a short numeric code such as an email verification;
 - selection: `checkbox`, `radio-group`, `switch`, `toggle-group`, `select`, `combobox`, `date-picker`, `time-picker`, `calendar`, `tabs`, and `choice-card`;
 - data display: `text`, `text-link`, `quote`, `table`, `data-table`, `avatar`, `person-chip`, `badge`, `card`, `spotlight-card`, `chart`, `bar-list`, `mini-bars`, `icon-tile`, `skeleton`, and `empty`;
-- signature: `accent-block`, `stat-strip`, `tick-ring`, `pulse-mark`, `animated-brand-lockup`, and the assistant's `assistant-mark`, `assistant-card` and `assistant-line`;
+- signature: `accent-block`, `stat-strip`, `tick-ring`, `pulse-mark`, `animated-brand-lockup`, `identity-card` for who a person is, and the assistant's `assistant-mark`, `assistant-card` and `assistant-line`;
 - overlays: `dialog`, `alert-dialog`, `sheet`, `popover`, `tooltip`, and the `CommandDialog` composition from `command`;
 - feedback: `progress`, `alert`, `sonner`, and `spinner`;
 - composition: `collapsible` and `separator`.

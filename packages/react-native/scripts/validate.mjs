@@ -36,6 +36,7 @@ const importableOutputs = [
   "hero-mark-look.js",
   "skeleton-look.js",
   "assistant-mark-look.js",
+  "identity-card-look.js",
 ];
 const nativeOnlyOutputs = [
   "badge.js",
@@ -84,6 +85,7 @@ const nativeOnlyOutputs = [
   "assistant-mark.js",
   "assistant-card.js",
   "assistant-line.js",
+  "identity-card.js",
 ];
 const requiredOutputs = [...importableOutputs, ...nativeOnlyOutputs];
 
@@ -1558,6 +1560,60 @@ if (!assistantCardSource.includes("<AssistantMark") || !assistantCardSource.incl
 // A row about the assistant carries its mark on the tile an icon would take.
 if (!rowSource.includes("{glyph ??")) {
   throw new Error("A content row draws `glyph` on the icon's tile, ahead of `icon`.");
+}
+
+// The identity card: a name on one line while it is large, and never cut.
+const { identityCardShape, identityNameEms, identityNameLayout } = await import(
+  "../dist/identity-card-look.js"
+);
+const insideOf = (screen) =>
+  screen - 40 - 2 * (identityCardShape.padding + identityCardShape.edge);
+const ana = { givenName: "Ana", familyName: "Álvarez" };
+const maria = { givenName: "María José", familyName: "García Márquez" };
+same(
+  identityNameLayout({ ...ana, width: insideOf(390) }),
+  { lines: ["Ana Álvarez"], size: 46 },
+  "A short name takes one line at its largest"
+);
+same(
+  identityNameLayout({ ...maria, width: insideOf(390) }),
+  { lines: ["María José", "García Márquez"], size: 42 },
+  "A long name breaks between the given and the family name"
+);
+same(
+  identityNameLayout({ givenName: "Sara", familyName: "", width: insideOf(390) }),
+  { lines: ["Sara"], size: 46 },
+  "A person with one name has one line and no stray space"
+);
+for (const screen of [320, 360, 390, 430]) {
+  for (const fontScale of [1, 1.3, 2]) {
+    for (const person of [ana, maria, { givenName: "Nicolás", familyName: "Peñaloza" }]) {
+      const width = insideOf(screen);
+      const { lines, size } = identityNameLayout({ ...person, width, fontScale });
+      const widest = Math.max(...lines.map(identityNameEms)) * size * fontScale;
+      if (widest > width && size > 22) {
+        throw new Error(
+          `«${lines.join(" / ")}» is ${widest} wide in ${width} at ${fontScale}× on ${screen}.`
+        );
+      }
+    }
+  }
+}
+// Accents take no width, so a name and its plain spelling are set the same.
+same(
+  identityNameEms("Peña"),
+  identityNameEms("PENA"),
+  "An accent does not widen a letter"
+);
+const identitySource = await readFile(resolve(packageRoot, "src/identity-card.tsx"), "utf8");
+if (!identitySource.includes("readonly accessibilityLabel: string;")) {
+  throw new Error("An identity card is read as one sentence, which the product must write.");
+}
+if (!identitySource.includes('<ThemeProvider theme="dark">')) {
+  throw new Error("An identity card stays dark on either theme.");
+}
+if (identitySource.includes("<Image") || /#[0-9A-Fa-f]{6}/.test(identitySource)) {
+  throw new Error("An identity card has no picture, and its colours are tokens.");
 }
 
 console.log(

@@ -31,6 +31,25 @@ export const gradient = {
       { color: "#071822", position: 100 },
     ],
   },
+  /** Deep petrol into ink: the card that says who a person is, and the plan she holds. */
+  identity: {
+    angle: 135,
+    stops: [
+      { color: "#0E3B45", position: 0 },
+      { color: "#08141C", position: 62 },
+      { color: "#050A10", position: 100 },
+    ],
+  },
+  /** The lit edge of that card: bright at one corner, almost gone at the far one. */
+  identityEdge: {
+    angle: 215,
+    stops: [
+      { color: "#55EFFBB0", position: 0 },
+      { color: "#55EFFB2E", position: 34 },
+      { color: "#86BEC81C", position: 70 },
+      { color: "#55EFFB3D", position: 100 },
+    ],
+  },
 } as const satisfies Record<string, Gradient>;
 
 export const semanticGradient = {
@@ -47,4 +66,11 @@ export const semanticGradient = {
    * fill does at three hundred points tall.
    */
   surfaceDeep: gradient.surfaceDeep,
+  /**
+   * The surface of an `IdentityCard` and the hairline of light around it. Ink like
+   * `surfaceDeep`, so it spends no accent, and the same on both themes: an object a
+   * person carries does not change colour with the room.
+   */
+  identity: gradient.identity,
+  identityEdge: gradient.identityEdge,
 } as const;
